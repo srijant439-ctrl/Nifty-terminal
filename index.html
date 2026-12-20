@@ -110,6 +110,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .al{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.al:last-child{border:0}.al b{display:block;font-size:14px}.al small{color:var(--mute)}
 </style>
 <section id="v-live" hidden>
+  <div id="guardBox"></div>
   <div class="card" id="stale" hidden></div>
   <div class="card">
     <div class="hero">
@@ -228,9 +229,16 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .badge{font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:rgba(91,140,255,.16);color:var(--acc);margin-left:4px}
 .tr select{min-height:30px;font-size:12px;padding:2px 6px;width:auto;margin-top:4px;font-family:inherit}
 .nw{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.nw:last-child{border:0}.nw b{display:block;font-size:15px;font-weight:600;line-height:1.35}.nw small{color:var(--mute);font-size:12px}
+.gb{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;margin:10px 0;font-size:14px;border:1px solid}
+.gb b{display:block;font-size:16px}.gb .big{font:700 26px "JetBrains Mono",monospace;margin-left:auto}
+.gb.cool{border-color:rgba(240,185,11,.45);background:rgba(240,185,11,.1)}.gb.stop{border-color:rgba(246,70,93,.45);background:rgba(246,70,93,.1)}
+.btr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.btr:last-child{border:0}
+.btr .bar{grid-column:span 2;height:6px;border-radius:3px;background:var(--p2);overflow:hidden;display:flex}
+.mbars{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:8px}.mbars i{flex:1;border-radius:3px 3px 0 0;min-height:2px}
 .pnlprev{font-size:14px;margin-top:10px;padding:10px;border-radius:10px;background:var(--p2);text-align:center}
 </style>
 <section id="v-journal" hidden>
+  <div class="card" id="btCard"><div class="hd"><div><h2>Backtest · 12 months</h2><small id="btSub">Run the backtest strategy once on Dhan Cloud</small></div><b class="n" id="btTot" style="white-space:nowrap"></b></div><div id="bt"></div></div>
   <div class="card">
     <div class="hd"><div><h2>Equity curve</h2><small id="eqSub"></small></div><b class="n" id="eqTotal">₹0</b></div>
     <svg class="eq" id="eq" role="img" aria-label="Cumulative P&L"></svg>
@@ -326,6 +334,7 @@ async function pollLast(topic, since){
 function onSnap(msg){
   let o; try{ o = JSON.parse(msg.message); }catch(e){ return; }
   if(o.kind === 'news'){ ls.set('news', o); renderNews(); return; }
+  if(o.kind === 'backtest'){ ls.set('backtest', o); renderBacktest(); return; }
   if(o.kind === 'trades'){ const a = ls.get('auto', {}); a[o.date] = o.rows || []; const keys = Object.keys(a).sort(); while(keys.length > 90) delete a[keys.shift()];
     ls.set('auto', a); renderJournal(); return; }
   S = o; S._recv = msg.time; ls.set('lastSnap', S); renderLive();
@@ -389,8 +398,32 @@ function drawSpark(){
 }
 const spObs = new ResizeObserver(drawSpark); spObs.observe(spark);
 
+function renderGuard(){
+  const g = S?.guard, box = $('guardBox'); if(!g){ box.innerHTML = ''; return; }
+  const today = (S.candle || '').slice(0, 10) === istParts().date, out = [];
+  if(today && g.cool){ const [h, m] = g.cool.split(':').map(Number), left = h * 60 + m - istParts().m;
+    if(left > 0) out.push(`<div class="gb cool"><span><b>⏸ Cool-off break</b>2 losses in a row. No new trades until ${esc(g.cool)}.</span><span class="big">${left}m</span></div>`); }
+  if(today && g.max && g.n >= g.max) out.push(`<div class="gb stop"><span><b>✋ Max trades reached</b>${g.n} of ${g.max} trades taken today. Done for the day.</span></div>`);
+  if(today && g.nosl?.length) out.push(`<div class="gb stop"><span><b>🛡 No stop-loss order</b>${g.nosl.map(esc).join(', ')}: place a stop-loss in Dhan now.</span></div>`);
+  box.innerHTML = out.join('');
+}
+function renderBacktest(){
+  const b = ls.get('backtest', null); if(!b?.overall){ $('bt').innerHTML = '<div class="empty">No backtest yet. Results appear here a few minutes after you run it.</div>'; return; }
+  const o = b.overall; $('btSub').textContent = `${b.from} → ${b.to} · ${b.days} days · ${o.n} signals`;
+  $('btTot').textContent = srs(o.tot_rs); $('btTot').className = 'n ' + cls(o.tot_rs);
+  const row = (k, v) => !v ? '' : `<div class="btr"><span><b>${esc(k)}</b> <span class="mute">${v.n} trades</span></span><span class="n"><span class="${cls(v.tot_rs)}">${srs(v.tot_rs)}</span> · ${v.win}%</span>
+    <span class="bar"><i style="width:${v.win}%;background:var(--up)"></i><i style="width:${100 - v.win}%;background:var(--down);opacity:.55"></i></span></div>`;
+  const ms = Object.entries(b.months || {}), mx = Math.max(1, ...ms.map(([, v]) => Math.abs(v)));
+  $('bt').innerHTML = `<div class="g3"><div class="st"><span>Win rate</span><b class="n">${o.win}%</b></div><div class="st"><span>Profit factor</span><b class="n">${o.pf ?? '–'}</b></div><div class="st"><span>Max drawdown</span><b class="n down">${rs(-o.dd)}</b></div>
+    <div class="st"><span>Avg win</span><b class="n up">${rs(o.avg_w)}</b></div><div class="st"><span>Avg loss</span><b class="n down">${rs(o.avg_l)}</b></div><div class="st"><span>Worst streak</span><b class="n">${o.streak}</b></div></div>
+    <div class="grpl">By setup</div>${Object.entries(b.per || {}).map(([k, v]) => row(k, v)).join('')}
+    <div class="grpl">By time of day</div>${Object.entries(b.tod || {}).map(([k, v]) => row(k, v)).join('')}
+    <div class="grpl">Monthly P&amp;L (1 lot, estimated)</div><div class="mbars">${ms.map(([k, v]) => `<i title="${esc(k)}" style="height:${100 * Math.abs(v) / mx}%;background:${v >= 0 ? 'var(--up)' : 'var(--down)'}"></i>`).join('')}</div>
+    <div class="kv mute" style="font-size:11px;border:0"><span>${esc(ms[0]?.[0] || '')}</span><span>${esc(ms[ms.length - 1]?.[0] || '')}</span></div>
+    <p class="mute" style="font-size:12px;margin:6px 0 0">Estimated with ATM delta 0.5, ₹60 charges and ₹1 slippage per unit. Past results don't guarantee future ones.</p>`;
+}
 function renderLive(){
-  freshness();
+  freshness(); renderGuard();
   if(!S) { drawSpark(); return; }
   $('cTime').textContent = S.official ? 'Official close · ' + (S.candle || '').slice(5, 10) : (S.candle || '').slice(5).replace(' ', ' · ') + (S.mode === 'demo' ? ' · DEMO' : '');
   $('ltp').textContent = n2(S.ltp);
@@ -568,7 +601,7 @@ addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 // ---------- start
 const sz = ls.get('size', null); if(sz) Object.entries(sz).forEach(([k, v]) => { if($(k)) $(k).value = v; });
 S = ls.get('lastSnap', null);
-setMode(slMode); checklist(); calc(); renderJournal(); renderAlerts(); renderNews(); route(); renderLive(); connect();
+setMode(slMode); checklist(); calc(); renderJournal(); renderAlerts(); renderNews(); renderBacktest(); route(); renderLive(); connect();
 setInterval(freshness, 20000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') connect(); });
 }
