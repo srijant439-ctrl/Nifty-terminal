@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .brand i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--acc),var(--acc2))}
 .top .r{display:flex;align-items:center;gap:8px}
 .gear{min-height:36px;width:36px;padding:0;border-radius:10px;font-size:16px}
-.tape{border-bottom:1px solid var(--line);min-height:46px;overflow:hidden}
+.tape{border-bottom:1px solid var(--line);min-height:46px;overflow:hidden;background:#131722}
 </style>
 <header class="top"><div class="in">
   <span class="brand"><i></i>Nifty Terminal</span>
@@ -292,12 +292,12 @@ function tv(el, name, cfg){
 }
 tv('tape', 'ticker-tape', {symbols:[
   {proName:'FOREXCOM:SPXUSD', title:'S&P 500'}, {proName:'FOREXCOM:NSXUSD', title:'Nasdaq 100'}, {proName:'FOREXCOM:DJI', title:'Dow'},
-  {proName:'TVC:NI225', title:'Nikkei'}, {proName:'TVC:HSI', title:'Hang Seng'}, {proName:'TVC:UKOIL', title:'Brent'},
+  {proName:'PEPPERSTONE:JPN225', title:'Nikkei'}, {proName:'PEPPERSTONE:HK50', title:'Hang Seng'}, {proName:'TVC:UKOIL', title:'Brent'},
   {proName:'TVC:GOLD', title:'Gold'}, {proName:'FX_IDC:USDINR', title:'USD/INR'}, {proName:'TVC:DXY', title:'DXY'}, {proName:'TVC:US10Y', title:'US 10Y'}],
-  showSymbolLogo:false, isTransparent:true, displayMode:'adaptive', colorTheme:'dark', locale:'en'});
+  showSymbolLogo:false, isTransparent:false, displayMode:'adaptive', colorTheme:'dark', locale:'en'});
 function loadMarketWidgets(){
   tv('tvQuotes', 'market-quotes', {width:'100%', height:'100%', symbolsGroups:[
-    {name:'Indices', symbols:[{name:'FOREXCOM:SPXUSD', displayName:'S&P 500'}, {name:'FOREXCOM:NSXUSD', displayName:'Nasdaq 100'}, {name:'FOREXCOM:DJI', displayName:'Dow 30'}, {name:'TVC:NI225', displayName:'Nikkei 225'}, {name:'TVC:HSI', displayName:'Hang Seng'}, {name:'TVC:DEU40', displayName:'DAX'}, {name:'TVC:UKX', displayName:'FTSE 100'}]},
+    {name:'Indices', symbols:[{name:'FOREXCOM:SPXUSD', displayName:'S&P 500'}, {name:'FOREXCOM:NSXUSD', displayName:'Nasdaq 100'}, {name:'FOREXCOM:DJI', displayName:'Dow 30'}, {name:'PEPPERSTONE:JPN225', displayName:'Nikkei 225'}, {name:'PEPPERSTONE:HK50', displayName:'Hang Seng'}, {name:'PEPPERSTONE:GER40', displayName:'DAX'}, {name:'PEPPERSTONE:UK100', displayName:'FTSE 100'}]},
     {name:'Futures', symbols:[{name:'CME_MINI:ES1!', displayName:'S&P 500 fut'}, {name:'CME_MINI:NQ1!', displayName:'Nasdaq fut'}, {name:'CBOT_MINI:YM1!', displayName:'Dow fut'}]},
     {name:'Commodities', symbols:[{name:'TVC:UKOIL', displayName:'Brent'}, {name:'TVC:USOIL', displayName:'WTI'}, {name:'TVC:GOLD', displayName:'Gold'}, {name:'TVC:SILVER', displayName:'Silver'}, {name:'NYMEX:NG1!', displayName:'Nat gas'}]},
     {name:'FX & rates', symbols:[{name:'FX_IDC:USDINR', displayName:'USD/INR'}, {name:'TVC:DXY', displayName:'Dollar index'}, {name:'TVC:US10Y', displayName:'US 10Y'}]}],
