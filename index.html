@@ -392,7 +392,7 @@ const spObs = new ResizeObserver(drawSpark); spObs.observe(spark);
 function renderLive(){
   freshness();
   if(!S) { drawSpark(); return; }
-  $('cTime').textContent = (S.candle || '').slice(5).replace(' ', ' · ') + (S.mode === 'demo' ? ' · DEMO' : '');
+  $('cTime').textContent = S.official ? 'Official close · ' + (S.candle || '').slice(5, 10) : (S.candle || '').slice(5).replace(' ', ' · ') + (S.mode === 'demo' ? ' · DEMO' : '');
   $('ltp').textContent = n2(S.ltp);
   $('chg').innerHTML = `<span class="${cls(S.chg)}">${S.chg >= 0 ? '+' : ''}${n2(S.chg)} (${S.chg >= 0 ? '+' : ''}${n2(S.pct)}%)</span>`;
   const tr = S.trend === 'UP' ? ['▲ Uptrend · CE side', 'var(--up)'] : S.trend === 'DOWN' ? ['▼ Downtrend · PE side', 'var(--down)'] : ['No clear trend', 'var(--mute)'];
