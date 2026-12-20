@@ -224,6 +224,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .tr{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.tr:last-child{border:0}.tr i{align-self:stretch;border-radius:2px}
 .tr small{display:block;color:var(--mute);font-size:12px}.tr .p{text-align:right;font-weight:700}
+.badge{font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:rgba(91,140,255,.16);color:var(--acc);margin-left:4px}
+.tr select{min-height:30px;font-size:12px;padding:2px 6px;width:auto;margin-top:4px;font-family:inherit}
 .pnlprev{font-size:14px;margin-top:10px;padding:10px;border-radius:10px;background:var(--p2);text-align:center}
 </style>
 <section id="v-journal" hidden>
@@ -237,7 +239,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     </div>
   </div>
   <div class="card">
-    <div class="hd"><h2>Log a trade</h2><small>Nifty lot 65</small></div>
+    <div class="hd"><h2>Add a trade by hand</h2><small>Dhan trades appear on their own</small></div>
     <div class="seg" id="sideSeg"><button data-s="CE" class="on">▲ CE</button><button data-s="PE">▼ PE</button></div>
     <div class="g2">
       <div><label for="jSetup">Setup</label><select id="jSetup"><option>Trendline pullback</option><option>Box breakout</option><option>Other</option></select></div>
@@ -250,7 +252,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     <div class="pnlprev" id="jPreview">Enter buy and sell price to see P&amp;L</div>
     <button class="pri" id="jAdd">Save trade</button>
   </div>
-  <div class="card"><div class="hd"><h2>Trades</h2><small>saved on this phone</small></div><div id="jList"></div></div>
+  <div class="card"><div class="hd"><h2>Trades</h2><small>Dhan = automatic · P&amp;L before charges</small></div><div id="jList"></div></div>
 </section>
 </main>
 
@@ -320,7 +322,10 @@ async function pollLast(topic, since){
   return t.split('\n').filter(Boolean).map(l => { try{ return JSON.parse(l); }catch(e){ return null; } }).filter(m => m && m.event === 'message');
 }
 function onSnap(msg){
-  try{ S = JSON.parse(msg.message); S._recv = msg.time; ls.set('lastSnap', S); renderLive(); }catch(e){}
+  let o; try{ o = JSON.parse(msg.message); }catch(e){ return; }
+  if(o.kind === 'trades'){ const a = ls.get('auto', {}); a[o.date] = o.rows || []; const keys = Object.keys(a).sort(); while(keys.length > 90) delete a[keys.shift()];
+    ls.set('auto', a); renderJournal(); return; }
+  S = o; S._recv = msg.time; ls.set('lastSnap', S); renderLive();
 }
 function onAlert(msg){
   if(ALERTS.some(a => a.id === msg.id)) return;
@@ -330,7 +335,7 @@ async function connect(){
   if(!CONF?.topic) return;
   setLive('connecting', 'var(--warn)');
   try{
-    const snaps = await pollLast(CONF.topic + '-live', '12h'); if(snaps.length) onSnap(snaps[snaps.length - 1]);
+    const snaps = await pollLast(CONF.topic + '-live', '12h'); snaps.forEach(onSnap);
     const al = await pollLast(CONF.topic, '12h'); al.forEach(onAlert);
   }catch(e){ setLive('offline', 'var(--down)'); }
   try{
@@ -498,22 +503,36 @@ $('jAdd').onclick = () => { const p = preview(); if(p == null) return;
   trades.push({id:'t' + Date.now(), ts:Date.now(), date:istParts().date, setup:$('jSetup').value, side, strike:$('jStrike').value.trim(), lots:+$('jLots').value, entry:+$('jEntry').value, exit:+$('jExit').value, pnl:Math.round(p), note:$('jNote').value.trim()});
   ls.set('trades', trades); ['jEntry','jExit','jNote','jStrike'].forEach(i => $(i).value = ''); preview(); renderJournal(); };
 $('jList').addEventListener('click', e => { const id = e.target.dataset?.del; if(!id) return; trades = trades.filter(t => t.id !== id); ls.set('trades', trades); renderJournal(); });
+$('jList').addEventListener('change', e => { const id = e.target.dataset?.meta; if(!id) return; const m = ls.get('autoMeta', {}); m[id] = e.target.value; ls.set('autoMeta', m); renderJournal(); });
+function allTrades(){
+  const auto = ls.get('auto', {}), meta = ls.get('autoMeta', {}), out = trades.map(t => ({...t, qty:(t.lots || 0) * 65}));
+  for(const [date, rows] of Object.entries(auto)) for(const r of rows || []){
+    const id = 'd:' + date + ':' + r.id, tm = r.t2 || r.t1 || '09:15';
+    out.push({id, auto:true, open:!!r.open, ts:Date.parse(`${date}T${tm}:00+05:30`), date, setup:meta[id] || 'Unassigned', side:r.opt || '',
+      strike:r.k ? String(Math.round(r.k)) : String(r.sym || ''), qty:r.q, entry:r.b, exit:r.s, pnl:r.open ? 0 : (r.pnl || 0), t1:r.t1, t2:r.t2});
+  }
+  return out.sort((a, b) => a.ts - b.ts);
+}
 const eq = $('eq');
 function renderJournal(){
-  const p = trades.map(t => t.pnl), sum = a => a.reduce((s, x) => s + x, 0), w = p.filter(x => x > 0), l = p.filter(x => x <= 0);
-  $('eqTotal').textContent = srs(sum(p)); $('eqTotal').className = 'n ' + cls(sum(p)); $('eqSub').textContent = `${p.length} trade${p.length === 1 ? '' : 's'}`;
+  const all = allTrades(), done = all.filter(t => !t.open);
+  const p = done.map(t => t.pnl), sum = a => a.reduce((s, x) => s + x, 0), w = p.filter(x => x > 0), l = p.filter(x => x <= 0);
+  $('eqTotal').textContent = srs(sum(p)); $('eqTotal').className = 'n ' + cls(sum(p)); $('eqSub').textContent = `${p.length} closed trade${p.length === 1 ? '' : 's'}`;
   $('sWin').textContent = p.length ? Math.round(100 * w.length / p.length) + '%' : '–';
   $('sPf').textContent = l.length && sum(l) < 0 ? (sum(w) / -sum(l)).toFixed(2) : w.length ? '∞' : '–';
   $('sExp').textContent = p.length ? srs(sum(p) / p.length) : '–';
   const W = eq.clientWidth || 320, H = 140; eq.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  if(p.length < 2) eq.innerHTML = `<text x="${W/2}" y="${H/2}" fill="#7d889b" font-size="13" text-anchor="middle" font-family="Inter Tight">Log 2 or more trades to see your curve</text>`;
+  if(p.length < 2) eq.innerHTML = `<text x="${W/2}" y="${H/2}" fill="#7d889b" font-size="13" text-anchor="middle" font-family="Inter Tight">Your curve appears after 2 closed trades</text>`;
   else { let c = 0; const pts = [0, ...p.map(x => c += x)], lo = Math.min(...pts), hi = Math.max(...pts), sp = hi - lo || 1;
     const X = i => 6 + i * (W - 12) / (pts.length - 1), Y = v => 6 + (hi - v) * (H - 12) / sp, col = c >= 0 ? '#2ebd85' : '#f6465d';
     eq.innerHTML = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1f2836" stroke-dasharray="4 4"/><path d="${pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; }
-  $('jList').innerHTML = trades.length ? trades.slice().reverse().slice(0, 40).map(t => `<div class="tr"><i style="background:${t.pnl >= 0 ? 'var(--up)' : 'var(--down)'}"></i>
-    <div><b class="${t.side === 'CE' ? 'up' : 'down'}">${t.side === 'CE' ? '▲' : '▼'} ${esc(t.strike) || 'NIFTY'} ${t.side}</b> <span class="mute" style="font-size:12px">· ${esc(t.setup)}</span>
-    <small class="n">${esc(t.date)} · ${t.lots} lot · ₹${n2(t.entry)} → ₹${n2(t.exit)}</small>${t.note ? `<small>${esc(t.note)}</small>` : ''}</div>
-    <div class="p"><span class="n ${cls(t.pnl)}">${srs(t.pnl)}</span><br><button class="mini" data-del="${esc(t.id)}">Delete</button></div></div>`).join('') : '<div class="empty">No trades logged yet.</div>';
+  const SETUPS = ['Unassigned', 'Trendline pullback', 'Box breakout', 'Other'];
+  $('jList').innerHTML = all.length ? all.slice().reverse().slice(0, 60).map(t => `<div class="tr"><i style="background:${t.open ? 'var(--acc)' : t.pnl >= 0 ? 'var(--up)' : 'var(--down)'}"></i>
+    <div><b class="${t.side === 'CE' ? 'up' : t.side === 'PE' ? 'down' : ''}">${t.side === 'CE' ? '▲' : t.side === 'PE' ? '▼' : ''} ${esc(t.strike) || 'NIFTY'} ${esc(t.side)}</b>${t.auto ? '<span class="badge">DHAN</span>' : ''}
+    <small class="n">${esc(t.date)}${t.auto ? ` · ${esc(t.t1 || '')}${t.t2 ? '→' + esc(t.t2) : ''}` : ''} · ${t.qty} qty · ₹${n2(t.entry)} → ${t.open ? 'open' : '₹' + n2(t.exit)}</small>
+    ${t.auto ? `<select data-meta="${esc(t.id)}" aria-label="Setup">${SETUPS.map(x => `<option ${x === t.setup ? 'selected' : ''}>${x}</option>`).join('')}</select>` : `<small>${esc(t.setup)}${t.note ? ' · ' + esc(t.note) : ''}</small>`}</div>
+    <div class="p">${t.open ? '<span class="tag OPEN">OPEN</span>' : `<span class="n ${cls(t.pnl)}">${srs(t.pnl)}</span>`}${t.auto ? '' : `<br><button class="mini" data-del="${esc(t.id)}">Delete</button>`}</div></div>`).join('')
+    : '<div class="empty">No trades yet. Trades you take in Dhan show up here within about 2 minutes.</div>';
 }
 const eqObs = new ResizeObserver(renderJournal); eqObs.observe(eq);
 
