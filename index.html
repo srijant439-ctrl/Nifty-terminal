@@ -252,7 +252,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     <div class="hd"><h2>Add a trade by hand</h2><small>Dhan trades appear on their own</small></div>
     <div class="seg" id="sideSeg"><button data-s="CE" class="on">▲ CE</button><button data-s="PE">▼ PE</button></div>
     <div class="g2">
-      <div><label for="jSetup">Setup</label><select id="jSetup"><option>Trendline pullback</option><option>Box breakout</option><option>Other</option></select></div>
+      <div><label for="jSetup">Setup</label><select id="jSetup"><option>Trade 1 · Pullback</option><option>Trade 2 · Fake reversal</option><option>Other</option></select></div>
       <div><label for="jStrike">Strike</label><input id="jStrike" inputmode="numeric" placeholder="23350"></div>
       <div><label for="jEntry">Buy ₹</label><input id="jEntry" type="number" inputmode="decimal" step="0.05"></div>
       <div><label for="jExit">Sell ₹</label><input id="jExit" type="number" inputmode="decimal" step="0.05"></div>
@@ -571,7 +571,7 @@ function renderJournal(){
   else { let c = 0; const pts = [0, ...p.map(x => c += x)], lo = Math.min(...pts), hi = Math.max(...pts), sp = hi - lo || 1;
     const X = i => 6 + i * (W - 12) / (pts.length - 1), Y = v => 6 + (hi - v) * (H - 12) / sp, col = c >= 0 ? '#2ebd85' : '#f6465d';
     eq.innerHTML = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1f2836" stroke-dasharray="4 4"/><path d="${pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; }
-  const SETUPS = ['Unassigned', 'Trendline pullback', 'Box breakout', 'Other'];
+  const SETUPS = ['Unassigned', 'Trade 1 · Pullback', 'Trade 2 · Fake reversal', 'Other'];
   $('jList').innerHTML = all.length ? all.slice().reverse().slice(0, 60).map(t => `<div class="tr"><i style="background:${t.open ? 'var(--acc)' : t.pnl >= 0 ? 'var(--up)' : 'var(--down)'}"></i>
     <div><b class="${t.side === 'CE' ? 'up' : t.side === 'PE' ? 'down' : ''}">${t.side === 'CE' ? '▲' : t.side === 'PE' ? '▼' : ''} ${esc(t.strike) || 'NIFTY'} ${esc(t.side)}</b>${t.auto ? '<span class="badge">DHAN</span>' : ''}
     <small class="n">${esc(t.date)}${t.auto ? ` · ${esc(t.t1 || '')}${t.t2 ? '→' + esc(t.t2) : ''}` : ''} · ${t.qty} qty · ₹${n2(t.entry)} → ${t.open ? 'open' : '₹' + n2(t.exit)}</small>
