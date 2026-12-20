@@ -170,8 +170,9 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     <div class="grpl">US futures</div><div class="tv strip" id="tvQ2"></div>
     <div class="grpl">Commodities</div><div class="tv strip" id="tvQ3"></div>
     <div class="grpl">Currency &amp; rates</div><div class="tv strip" id="tvQ4"></div></div>
+  <div class="card"><div class="hd"><h2>Indian market news</h2><small id="newsAge"></small></div><div id="inNews"></div></div>
   <div class="card"><div class="hd"><h2>Economic calendar</h2><small>India · US · China · Europe</small></div><div class="tv" id="tvCal" style="height:460px"></div></div>
-  <div class="card"><div class="hd"><h2>Market news</h2></div><div class="tv" id="tvNews" style="height:520px"></div></div>
+  <div class="card"><div class="hd"><h2>Global news</h2><small>TradingView</small></div><div class="tv" id="tvNews" style="height:520px"></div></div>
   <div class="card"><div class="hd"><h2>Pre-market routine</h2><small id="ckCount"></small></div><div id="checklist"></div></div>
   <div class="card"><div class="hd"><h2>More data</h2><small>opens in browser</small></div><div class="links" id="links"></div></div>
 </section>
@@ -226,6 +227,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .tr small{display:block;color:var(--mute);font-size:12px}.tr .p{text-align:right;font-weight:700}
 .badge{font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:rgba(91,140,255,.16);color:var(--acc);margin-left:4px}
 .tr select{min-height:30px;font-size:12px;padding:2px 6px;width:auto;margin-top:4px;font-family:inherit}
+.nw{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.nw:last-child{border:0}.nw b{display:block;font-size:15px;font-weight:600;line-height:1.35}.nw small{color:var(--mute);font-size:12px}
 .pnlprev{font-size:14px;margin-top:10px;padding:10px;border-radius:10px;background:var(--p2);text-align:center}
 </style>
 <section id="v-journal" hidden>
@@ -323,6 +325,7 @@ async function pollLast(topic, since){
 }
 function onSnap(msg){
   let o; try{ o = JSON.parse(msg.message); }catch(e){ return; }
+  if(o.kind === 'news'){ ls.set('news', o); renderNews(); return; }
   if(o.kind === 'trades'){ const a = ls.get('auto', {}); a[o.date] = o.rows || []; const keys = Object.keys(a).sort(); while(keys.length > 90) delete a[keys.shift()];
     ls.set('auto', a); renderJournal(); return; }
   S = o; S._recv = msg.time; ls.set('lastSnap', S); renderLive();
@@ -433,6 +436,15 @@ function renderLive(){
 $('sigs').addEventListener('click', e => { const v = e.target.dataset?.size; if(!v) return; $('idxPts').value = v; setMode('idx'); calc(); location.hash = '#size'; });
 function renderAlerts(){
   $('alerts').innerHTML = ALERTS.length ? ALERTS.slice(0, 12).map(a => `<div class="al"><b>${esc(a.title)}</b>${esc(a.body).replace(/\n/g, '<br>')}<br><small>${new Date(a.time * 1000).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Kolkata'})}</small></div>`).join('') : '<div class="empty">No alerts in the last 12 hours.</div>';
+}
+
+function renderNews(){
+  const n = ls.get('news', null), rows = n?.rows || [];
+  const ago = ts => { if(!ts) return ''; const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+  $('newsAge').textContent = n?.t ? 'updated ' + ago(n.t) : '';
+  $('inNews').innerHTML = rows.length ? rows.map(([t, l, src, ts]) => /^https:\/\//.test(l) || /^http:\/\//.test(l)
+    ? `<a class="nw" href="${esc(l)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(src)}${ts ? ' · ' + ago(ts) : ''}</small></a>` : '').join('')
+    : '<div class="empty">Headlines arrive from your engine every 15 minutes during market hours.</div>';
 }
 
 // ---------- checklist + links
@@ -556,7 +568,7 @@ addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 // ---------- start
 const sz = ls.get('size', null); if(sz) Object.entries(sz).forEach(([k, v]) => { if($(k)) $(k).value = v; });
 S = ls.get('lastSnap', null);
-setMode(slMode); checklist(); calc(); renderJournal(); renderAlerts(); route(); renderLive(); connect();
+setMode(slMode); checklist(); calc(); renderJournal(); renderAlerts(); renderNews(); route(); renderLive(); connect();
 setInterval(freshness, 20000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') connect(); });
 }
