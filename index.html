@@ -154,6 +154,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 <!-- ============ MARKETS ============ -->
 <style>
 .tv{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--p1)}
+.strip{height:78px;background:#131722}.grpl{font-size:12px;font-weight:700;color:var(--mute);margin:10px 0 6px}
 .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .links a{display:flex;flex-direction:column;justify-content:center;padding:10px 12px;min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:var(--ink);text-decoration:none}
 .links a b{font-size:14px}.links a span{font-size:12px;color:var(--mute)}
@@ -164,7 +165,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .ck b{display:block;font-size:14px}.ck .s{display:block;font-size:13px;color:var(--mute)}.ck a{color:var(--acc);text-decoration:none;font-weight:600}
 </style>
 <section id="v-markets" hidden>
-  <div class="card"><div class="hd"><h2>World markets</h2><small>TradingView · may be delayed</small></div><div class="tv" id="tvQuotes" style="height:470px"></div></div>
+  <div class="card"><div class="hd"><h2>World markets</h2><small>TradingView · may be delayed</small></div>
+    <div class="grpl">Indices</div><div class="tv strip" id="tvQ1"></div>
+    <div class="grpl">US futures</div><div class="tv strip" id="tvQ2"></div>
+    <div class="grpl">Commodities</div><div class="tv strip" id="tvQ3"></div>
+    <div class="grpl">Currency &amp; rates</div><div class="tv strip" id="tvQ4"></div></div>
   <div class="card"><div class="hd"><h2>Economic calendar</h2><small>India · US · China · Europe</small></div><div class="tv" id="tvCal" style="height:460px"></div></div>
   <div class="card"><div class="hd"><h2>Market news</h2></div><div class="tv" id="tvNews" style="height:520px"></div></div>
   <div class="card"><div class="hd"><h2>Pre-market routine</h2><small id="ckCount"></small></div><div id="checklist"></div></div>
@@ -296,14 +301,14 @@ tv('tape', 'ticker-tape', {symbols:[
   {proName:'TVC:GOLD', title:'Gold'}, {proName:'FX_IDC:USDINR', title:'USD/INR'}, {proName:'TVC:DXY', title:'DXY'}, {proName:'TVC:US10Y', title:'US 10Y'}],
   showSymbolLogo:false, isTransparent:false, displayMode:'adaptive', colorTheme:'dark', locale:'en'});
 function loadMarketWidgets(){
-  tv('tvQuotes', 'market-quotes', {width:'100%', height:'100%', symbolsGroups:[
-    {name:'Indices', symbols:[{name:'FOREXCOM:SPXUSD', displayName:'S&P 500'}, {name:'FOREXCOM:NSXUSD', displayName:'Nasdaq 100'}, {name:'FOREXCOM:DJI', displayName:'Dow 30'}, {name:'PEPPERSTONE:JPN225', displayName:'Nikkei 225'}, {name:'PEPPERSTONE:HK50', displayName:'Hang Seng'}, {name:'PEPPERSTONE:GER40', displayName:'DAX'}, {name:'PEPPERSTONE:UK100', displayName:'FTSE 100'}]},
-    {name:'Futures', symbols:[{name:'CME_MINI:ES1!', displayName:'S&P 500 fut'}, {name:'CME_MINI:NQ1!', displayName:'Nasdaq fut'}, {name:'CBOT_MINI:YM1!', displayName:'Dow fut'}]},
-    {name:'Commodities', symbols:[{name:'TVC:UKOIL', displayName:'Brent'}, {name:'TVC:USOIL', displayName:'WTI'}, {name:'TVC:GOLD', displayName:'Gold'}, {name:'TVC:SILVER', displayName:'Silver'}, {name:'NYMEX:NG1!', displayName:'Nat gas'}]},
-    {name:'FX & rates', symbols:[{name:'FX_IDC:USDINR', displayName:'USD/INR'}, {name:'TVC:DXY', displayName:'Dollar index'}, {name:'TVC:US10Y', displayName:'US 10Y'}]}],
-    showSymbolLogo:false, isTransparent:true, colorTheme:'dark', locale:'en'});
-  tv('tvCal', 'events', {colorTheme:'dark', isTransparent:true, width:'100%', height:'100%', locale:'en', importanceFilter:'0,1', countryFilter:'in,us,cn,eu'});
-  tv('tvNews', 'timeline', {feedMode:'all_symbols', isTransparent:true, displayMode:'regular', width:'100%', height:'100%', colorTheme:'dark', locale:'en'});
+  const strip = (id, syms) => tv(id, 'ticker-tape', {symbols: syms.map(([p, t]) => ({proName:p, title:t})),
+    showSymbolLogo:false, isTransparent:false, displayMode:'regular', colorTheme:'dark', locale:'en'});
+  strip('tvQ1', [['FOREXCOM:SPXUSD','S&P 500'], ['FOREXCOM:NSXUSD','Nasdaq 100'], ['FOREXCOM:DJI','Dow 30'], ['PEPPERSTONE:JPN225','Nikkei 225'], ['PEPPERSTONE:HK50','Hang Seng'], ['PEPPERSTONE:GER40','DAX'], ['PEPPERSTONE:UK100','FTSE 100']]);
+  strip('tvQ2', [['PEPPERSTONE:US500','S&P 500 CFD'], ['PEPPERSTONE:NAS100','Nasdaq CFD'], ['PEPPERSTONE:US30','Dow CFD']]);
+  strip('tvQ3', [['TVC:UKOIL','Brent'], ['TVC:USOIL','WTI'], ['TVC:GOLD','Gold'], ['TVC:SILVER','Silver'], ['PEPPERSTONE:NATGAS','Nat gas']]);
+  strip('tvQ4', [['FX_IDC:USDINR','USD/INR'], ['TVC:DXY','Dollar index'], ['TVC:US10Y','US 10Y yield'], ['FX:EURUSD','EUR/USD']]);
+  tv('tvCal', 'events', {colorTheme:'dark', isTransparent:false, width:'100%', height:'100%', locale:'en', importanceFilter:'0,1', countryFilter:'in,us,cn,eu'});
+  tv('tvNews', 'timeline', {feedMode:'all_symbols', isTransparent:false, displayMode:'regular', width:'100%', height:'100%', colorTheme:'dark', locale:'en'});
 }
 
 // ---------- engine connection (ntfy)
