@@ -297,16 +297,16 @@ function tv(el, name, cfg){
 }
 tv('tape', 'ticker-tape', {symbols:[
   {proName:'FOREXCOM:SPXUSD', title:'S&P 500'}, {proName:'FOREXCOM:NSXUSD', title:'Nasdaq 100'}, {proName:'FOREXCOM:DJI', title:'Dow'},
-  {proName:'PEPPERSTONE:JPN225', title:'Nikkei'}, {proName:'PEPPERSTONE:HK50', title:'Hang Seng'}, {proName:'TVC:UKOIL', title:'Brent'},
-  {proName:'TVC:GOLD', title:'Gold'}, {proName:'FX_IDC:USDINR', title:'USD/INR'}, {proName:'TVC:DXY', title:'DXY'}, {proName:'TVC:US10Y', title:'US 10Y'}],
+  {proName:'PEPPERSTONE:JPN225', title:'Nikkei'}, {proName:'PEPPERSTONE:HK50', title:'Hang Seng'}, {proName:'OANDA:BCOUSD', title:'Brent'},
+  {proName:'OANDA:XAUUSD', title:'Gold'}, {proName:'FX_IDC:USDINR', title:'USD/INR'}, {proName:'CAPITALCOM:DXY', title:'DXY'}, {proName:'OANDA:USB10YUSD', title:'US 10Y bond'}],
   showSymbolLogo:false, isTransparent:false, displayMode:'adaptive', colorTheme:'dark', locale:'en'});
 function loadMarketWidgets(){
   const strip = (id, syms) => tv(id, 'ticker-tape', {symbols: syms.map(([p, t]) => ({proName:p, title:t})),
     showSymbolLogo:false, isTransparent:false, displayMode:'regular', colorTheme:'dark', locale:'en'});
   strip('tvQ1', [['FOREXCOM:SPXUSD','S&P 500'], ['FOREXCOM:NSXUSD','Nasdaq 100'], ['FOREXCOM:DJI','Dow 30'], ['PEPPERSTONE:JPN225','Nikkei 225'], ['PEPPERSTONE:HK50','Hang Seng'], ['PEPPERSTONE:GER40','DAX'], ['PEPPERSTONE:UK100','FTSE 100']]);
   strip('tvQ2', [['PEPPERSTONE:US500','S&P 500 CFD'], ['PEPPERSTONE:NAS100','Nasdaq CFD'], ['PEPPERSTONE:US30','Dow CFD']]);
-  strip('tvQ3', [['TVC:UKOIL','Brent'], ['TVC:USOIL','WTI'], ['TVC:GOLD','Gold'], ['TVC:SILVER','Silver'], ['PEPPERSTONE:NATGAS','Nat gas']]);
-  strip('tvQ4', [['FX_IDC:USDINR','USD/INR'], ['TVC:DXY','Dollar index'], ['TVC:US10Y','US 10Y yield'], ['FX:EURUSD','EUR/USD']]);
+  strip('tvQ3', [['OANDA:BCOUSD','Brent'], ['OANDA:WTICOUSD','WTI'], ['OANDA:XAUUSD','Gold'], ['OANDA:XAGUSD','Silver'], ['OANDA:NATGASUSD','Nat gas']]);
+  strip('tvQ4', [['FX_IDC:USDINR','USD/INR'], ['CAPITALCOM:DXY','Dollar index'], ['OANDA:USB10YUSD','US 10Y bond'], ['FX:EURUSD','EUR/USD']]);
   tv('tvCal', 'events', {colorTheme:'dark', isTransparent:false, width:'100%', height:'100%', locale:'en', importanceFilter:'0,1', countryFilter:'in,us,cn,eu'});
   tv('tvNews', 'timeline', {feedMode:'all_symbols', isTransparent:false, displayMode:'regular', width:'100%', height:'100%', colorTheme:'dark', locale:'en'});
 }
