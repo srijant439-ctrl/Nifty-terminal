@@ -364,10 +364,10 @@ function freshness(){
   const t = istParts(); $('clock').textContent = t.hm;
   const box = $('stale');
   if(!S){ setLive(CONF?.topic ? 'waiting' : 'not set', 'var(--warn)');
-    box.hidden = !CONF?.topic; box.innerHTML = '<div class="msg mid" style="margin:0">No data from your engine yet. It sends a snapshot every ~2 minutes between 9:16 am and 3:31 pm on trading days.</div>'; return; }
+    box.hidden = !CONF?.topic; box.innerHTML = '<div class="msg mid" style="margin:0">No data from your engine yet. It sends a snapshot every ~5 minutes from 9:10 am to 3:46 pm on trading days.</div>'; return; }
   const age = Math.round((Date.now() / 1000 - (S._recv || 0)) / 60);
   const open = !['Sat','Sun'].includes(t.wd) && t.m >= 556 && t.m <= 931;
-  if(age <= 5){ setLive('live', 'var(--up)'); box.hidden = true; }
+  if(age <= 11){ setLive('live', 'var(--up)'); box.hidden = true; }
   else { setLive(age < 60 ? age + 'm ago' : 'last: ' + (S.candle || '').slice(5), open ? 'var(--warn)' : 'var(--dim)');
     box.hidden = !open; box.innerHTML = `<div class="msg mid" style="margin:0">Last update ${age} min ago. Check that your Dhan Cloud run is active.</div>`; }
 }
@@ -437,12 +437,13 @@ function renderLive(){
   $('adxBar').style.width = Math.min(100, 2 * (S.adx || 0)) + '%'; $('adxBar').style.background = (S.adx || 0) >= 25 ? 'var(--up)' : 'var(--dim)';
   // risk
   const r = S.risk || {}, pnl = S.pnl?.total ?? 0, used = Math.min(100, r.used || 0), a = arc(used);
-  const col = r.lvl === 'BREACH' ? '#f6465d' : used >= 70 ? '#f0b90b' : '#2ebd85';
+  const ksOn = /ACTIV/i.test(r.ks || '') && !/DEACTIV/i.test(r.ks || ''), stop = r.lvl === 'BREACH' || r.lvl === 'LOCKED' || ksOn;
+  const col = stop ? '#f6465d' : used >= 70 ? '#f0b90b' : '#2ebd85';
   $('gauge').innerHTML = `<path d="${a.bg}" stroke="#1f2836" stroke-width="11" fill="none" stroke-linecap="round"/>` + (a.fg ? `<path d="${a.fg}" stroke="${col}" stroke-width="11" fill="none" stroke-linecap="round"/>` : '');
   $('gPnl').textContent = srs(pnl); $('gPnl').className = 'n ' + cls(pnl); $('gUsed').textContent = Math.round(used) + '% of limit';
-  const st = r.lvl === 'BREACH' ? ['Stop trading', 'down'] : used >= 70 ? ['Caution', 'warn'] : ['Cleared to trade', 'up'];
+  const st = r.lvl === 'LOCKED' ? ['Done for today', 'down'] : stop ? ['Kill switch ON', 'down'] : used >= 70 ? ['Caution', 'warn'] : [r.stage ? 'Last chance · limit 2' : 'Cleared to trade', r.stage ? 'warn' : 'up'];
   $('rState').textContent = st[0]; $('rState').className = 'state ' + st[1];
-  $('rLimit').textContent = rs(r.limit); $('rPe').textContent = r.pe || '–'; $('rKs').textContent = r.ks || '–';
+  $('rLimit').textContent = r.stages ? r.stages.map((x, i) => (i === r.stage ? '▸' : '') + rs(x)).join(' → ') : rs(r.limit); $('rPe').textContent = r.pe || '–'; $('rKs').textContent = r.ks || '–';
   // signals
   const sg = S.signals || [];
   $('sigSum').textContent = sg.length ? `${sg.length} · ${sg.reduce((s, x) => s + (x.p || 0), 0) >= 0 ? '+' : ''}${sg.reduce((s, x) => s + (x.p || 0), 0).toFixed(1)} pts` : '';
