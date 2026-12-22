@@ -113,6 +113,31 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .tvleg{position:absolute;left:8px;top:6px;right:62px;font-size:10px;letter-spacing:-.1px;line-height:1.45;color:#d1d4dc;pointer-events:none}.tvleg .k{color:#787b86;margin-right:3px}.tvleg span.up,.tvleg span.down{margin-right:6px}.tvleg div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvleg .nt{white-space:normal;background:rgba(15,19,26,.9);border-radius:6px;padding:2px 5px;margin-top:2px;display:inline-block}
 .tvleg b{color:#e7ecf3}.tvleg i{font-style:normal;margin-right:8px}
 .tvhint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:#2962ff;color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.ahd{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 4px}.ahd h1{font-size:22px}
+.ahero .ahl{display:flex;gap:14px;align-items:center;margin-bottom:8px}.ahero .ahl > div{flex:1;min-width:0}.ring{width:120px;height:120px;flex:0 0 120px}
+.ring .rs{fill:var(--ink);font:800 34px "JetBrains Mono",monospace}.ring .rl{fill:var(--mute);font:600 11px "Inter Tight",sans-serif}
+.ahero .alv{font-size:20px;margin:2px 0 6px}.ahero .dl{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--mute)}.ahero .dl.up{color:var(--up)}.ahero .dl.down{color:var(--down)}
+.sb{display:grid;grid-template-columns:86px minmax(0,1fr) 28px;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.sb span{font-size:13px;font-weight:700}.sb i{height:8px;background:#1b2230;border-radius:5px;overflow:hidden}.sb i b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.sb small{text-align:right;font-size:12px}.sb em{grid-column:2 / 4;font-style:normal;font-size:11px;color:var(--mute)}
+.cost{display:grid;gap:2px;border-color:rgba(246,70,93,.35);background:linear-gradient(135deg,rgba(246,70,93,.12),var(--p1))}.cost small{color:var(--mute);font-weight:700;font-size:11px;letter-spacing:.04em}.cost b{font-size:26px}.cost span{font-size:13px;color:var(--mute)}
+.mh{display:flex;justify-content:space-between;align-items:center;text-align:center;margin-bottom:10px}.mh h2{font-size:17px}.mh b{font-size:18px}.mh button{min-width:44px;font-size:22px;padding:0}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.cw{font-size:11px;color:var(--mute);text-align:center;font-weight:700}
+.cd{min-height:54px;border-radius:9px;border:1px solid var(--line);padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;background:var(--p2)}
+.cd span{font-size:11px;color:var(--ink);opacity:.8;font-weight:700}.cd b{font-size:12px;color:#fff}.cd small{font-size:10px;color:rgba(255,255,255,.75)}
+.cd.blank{border:0;background:transparent}.cd.off{opacity:.35;background:transparent}
+.ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}.ms div{background:var(--p2);border-radius:10px;padding:8px}.ms small{display:block;font-size:11px;color:var(--mute)}.ms b{font-size:14px}
+.amb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:14px}
+.amb button{border:0;background:transparent;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:8px}
+.amb button.on{background:rgba(91,140,255,.12)}.amb i{position:relative;display:block;width:60%;height:70px;flex:0 0 70px}.amb i b{position:absolute;left:0;right:0;border-radius:3px}
+.amb small{font-size:10px;color:var(--mute)}.amb em{font-style:normal;font-size:9.5px}
+.eqs{width:100%;height:auto;display:block}.eqs .sv{fill:var(--mute);font:600 10px "Inter Tight",sans-serif}
+.ins{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ins:first-of-type{border-top:0}.ins > span{font-size:22px;line-height:1.2}.ins b{display:block;font-size:14px;font-weight:600}.ins small{color:var(--mute);font-size:13px}
+.gh{font-size:12px;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.dvb{display:grid;grid-template-columns:78px 54px minmax(0,1fr) 58px;gap:8px;align-items:center;min-height:30px;font-size:13px}
+.dvb small{font-size:11px;color:var(--mute)}.dvb i{position:relative;height:10px;background:linear-gradient(90deg,transparent calc(50% - .5px),#2a2e39 calc(50% - .5px),#2a2e39 calc(50% + .5px),transparent calc(50% + .5px))}
+.dvb i b{position:absolute;top:0;bottom:0;border-radius:3px}.dvb > b{text-align:right;font-size:12px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rg div{background:var(--p2);border-radius:10px;padding:9px}.rg small{display:block;font-size:11px;color:var(--mute)}.rg b{font-size:15px}.rg em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
 .tvlist{margin-top:8px}.tvlist:empty{display:none}
 .tvlh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;padding:2px 2px 6px}
 .tvlist button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:40px;padding:0 8px;border:0;border-top:1px solid #1b2230;background:transparent;color:var(--ink);font:13px "Inter Tight",sans-serif;text-align:left}
@@ -291,6 +316,10 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .mbars{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:8px}.mbars i{flex:1;border-radius:3px 3px 0 0;min-height:2px}
 .pnlprev{font-size:14px;margin-top:10px;padding:10px;border-radius:10px;background:var(--p2);text-align:center}
 </style>
+<section id="v-analysis" hidden>
+  <div class="ahd"><div><h1>Analysis</h1><small class="mute">Your progress, month by month</small></div><button class="mini" id="anaRefresh" style="min-height:40px">Refresh</button></div>
+  <div id="anaBody"></div>
+</section>
 <section id="v-journal" hidden>
   <div class="card"><div class="hd"><div><h2>Day charts</h2><small id="dayNote"></small></div></div><div id="dayList"></div></div>
   <div class="card" id="btCard"><div class="hd"><div><h2>Backtest · 12 months</h2><small id="btSub">Run the backtest strategy once on Dhan Cloud</small></div><b class="n" id="btTot" style="white-space:nowrap"></b></div><div id="bt"></div></div>
@@ -324,7 +353,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 <!-- ============ TAB BAR ============ -->
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,18,25,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;min-height:56px;color:var(--dim);text-decoration:none;font-size:11px;font-weight:700}
 .tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{color:var(--ink)}.tabs a.on svg{stroke:var(--acc)}
@@ -333,7 +362,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
   <a href="#live" data-v="live"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</a>
   <a href="#markets" data-v="markets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Markets</a>
   <a href="#size" data-v="size"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Size</a>
-  <a href="#journal" data-v="journal"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Journal</a>
+  <a href="#journal" data-v="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Journal</a>
+  <a href="#analysis" data-v="analysis"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Analysis</a>
 </div></nav>
 
 <section class="dayv" id="dayView" hidden><div class="tvc" id="dcHost"></div><div id="dvTrades" hidden></div></section>
@@ -684,7 +714,7 @@ const IND_DEF = [['ema', 'EMA 9 / 21'], ['st', 'Supertrend 10,3'], ['cpr', 'CPR'
 let IND = Object.assign({ema:1, st:0, cpr:1, pdhl:0, prev:1, rsi:0, adx:0, sig:1, trd:1}, ls.get('ind', {}));
 let DRAW = ls.get('drw', {});
 const saveDraw = () => { const k = Object.keys(DRAW).sort(); while(k.length > 40) delete DRAW[k.shift()]; ls.set('drw', DRAW); };
-const CHARTS = [];
+const CHARTS = []; window.NT_CHARTS = CHARTS;
 const IC = {close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   list:'<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>', trend:'<svg viewBox="0 0 24 24"><path d="M6 18L18 6"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>',
   h:'<svg viewBox="0 0 24 24"><path d="M3 12h7M14 12h7"/><circle cx="12" cy="12" r="2"/></svg>',
@@ -746,12 +776,13 @@ class TVChart {
   set(d, refit){ const same = this.d.date === d.date; if(!same) this.sel = null; this.d = d; this.build(refit || !same); this.renderList(); this.ui(); }
   title(t){ const el = this.host.querySelector('[data-title]'); if(el) el.textContent = t; }
   build(refit){
-    const atEnd = this.bars.length && this.s + this.n >= this.bars.length;
+    const oldL = this.bars.length, atEnd = oldL && this.s + this.n >= oldL - .5;
     this.bars = resample(this.d.rows || [], this.tf); calcInd(this.bars);
     this.idx = new Map(this.bars.map((b, i) => [b.t, i]));
-    if(refit || !this.n){ const L = this.bars.length, show = this.opts.show ? this.opts.show(this.tf) : 90; this.n = Math.max(12, Math.min(L || 12, show)); this.s = Math.max(0, L - this.n); }
-    else if(atEnd){ this.s = Math.max(0, this.bars.length - this.n); }
-    this.draw();
+    const L = this.bars.length, M = 3;                      // right margin: a few empty bars, like TradingView
+    if(refit || !this.n){ const show = this.opts.show ? this.opts.show(this.tf) : 90; this.n = Math.max(12, Math.min((L || 12) + M, show + M)); this.s = L + M - this.n; this.pm = null; }
+    else if(atEnd && L !== oldL){ this.s += L - oldL; }
+    this.clampS(); this.draw();
   }
   // minute-of-day <-> fractional bar index (keeps drawings in place across timeframes)
   xi(m){ const b = this.bars, L = b.length; if(!L) return 0; let lo = 0, hi = L - 1;
@@ -761,23 +792,56 @@ class TVChart {
   bindPointer(){
     const cv = this.cv;
     const pos = e => { const r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
-    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = pos(e); this.pts.set(e.pointerId, p); this.moved = false; this.t0 = Date.now(); this.acc = 0;
-      clearTimeout(this.lp);
-      if(this.pts.size === 1) this.lp = setTimeout(() => { if(!this.moved && this.pts.size === 1){ this.crossMode = true; this.cross = p; this.draw(); } }, 320);
-      if(this.pts.size === 2){ clearTimeout(this.lp); const [a, b] = [...this.pts.values()]; this.pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), n:this.n, end:this.s + this.n}; } });
-    cv.addEventListener('pointermove', e => { const old = this.pts.get(e.pointerId); if(!old) return; const p = pos(e);
-      if(this.pts.size >= 2){ this.pts.set(e.pointerId, p); this.moved = true; const [a, b] = [...this.pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if(this.pinch && d > 10) this.zoomTo(Math.round(this.pinch.n * this.pinch.d / d), this.pinch.end); return; }
-      if(this.crossMode){ this.cross = p; this.draw(); return; }
-      const dx = p.x - old.x; if(!this.moved && Math.abs(dx) < 6 && Math.abs(p.y - old.y) < 6) return;
-      this.moved = true; clearTimeout(this.lp); this.acc -= dx / this.bw; const k = Math.trunc(this.acc); if(k){ this.acc -= k; this.pan(k); } this.pts.set(e.pointerId, p); });
-    const up = e => { const p = pos(e), was = this.pts.size, tap = was === 1 && !this.moved && !this.crossMode; this.pts.delete(e.pointerId); clearTimeout(this.lp);
+    const geo = () => { const W = cv.clientWidth, H = cv.clientHeight; return {x1:W - 62, H, tb:H - 20, y1:this.G ? this.G.y1 : H - 20}; };
+    cv.addEventListener('pointerdown', e => {
+      cv.setPointerCapture(e.pointerId); const p = pos(e); this.pts.set(e.pointerId, p); this.stopKinetic();
+      this.moved = false; this.t0 = Date.now(); this.trail = [{t:performance.now(), x:p.x}]; clearTimeout(this.lp);
+      const gq = geo(); this.zone = p.x > gq.x1 ? 'price' : p.y > gq.tb ? 'time' : 'chart';
+      if(this.pts.size === 1 && this.zone === 'chart') this.lp = setTimeout(() => { if(!this.moved && this.pts.size === 1){ this.crossMode = true; this.cross = p; this.frame(); } }, 320);
+      if(this.pts.size === 2){ clearTimeout(this.lp); const [a, b] = [...this.pts.values()], mx = (a.x + b.x) / 2;
+        this.pinch = {d:Math.abs(a.x - b.x) + Math.abs(a.y - b.y) * .25 + 1, n:this.n, anchor:this.s + mx / this.bw - .5}; } });
+    cv.addEventListener('pointermove', e => {
+      const old = this.pts.get(e.pointerId); if(!old) return; const p = pos(e);
+      if(this.pts.size >= 2){ this.pts.set(e.pointerId, p); this.moved = true; if(!this.pinch) return;
+        const [a, b] = [...this.pts.values()], d = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) * .25 + 1, mx = (a.x + b.x) / 2;
+        this.setN(this.pinch.n * this.pinch.d / d); this.s = this.pinch.anchor + .5 - mx / this.bwOf(); this.clampS(); this.frame(); return; }
+      if(this.crossMode){ this.cross = p; this.frame(); return; }
+      const dx = p.x - old.x, dy = p.y - old.y;
+      if(!this.moved && Math.abs(p.x - this.trail[0].x) < 5 && Math.abs(dy) < 5) return;
+      this.moved = true; clearTimeout(this.lp); this.pts.set(e.pointerId, p);
+      if(this.zone === 'price'){ const sc = this.scaleNow(); sc.half = Math.max(.5, sc.half * Math.exp(dy * .006)); this.pm = sc; }
+      else if(this.zone === 'time'){ const end = this.s + this.n; this.setN(this.n * Math.exp(-dx * .006)); this.s = end - this.n; this.clampS(); }
+      else { this.s -= dx / this.bwOf(); this.clampS(); if(this.pm && this.G) this.pm.mid += dy * this.G.ppp;
+        const now = performance.now(); this.trail.push({t:now, x:p.x}); while(this.trail.length > 2 && now - this.trail[0].t > 90) this.trail.shift(); }
+      this.frame(); });
+    const up = e => {
+      const p = pos(e), was = this.pts.size, tap = was === 1 && !this.moved && !this.crossMode; this.pts.delete(e.pointerId); clearTimeout(this.lp);
       if(this.pts.size < 2) this.pinch = null; if(was === 1) this.crossMode = false;
-      if(tap) this.tap(p); };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { this.pts.delete(e.pointerId); clearTimeout(this.lp); this.crossMode = false; this.pinch = null; });
-    cv.addEventListener('wheel', e => { e.preventDefault(); this.zoomTo(Math.round(this.n * (e.deltaY > 0 ? 1.15 : 0.87)), this.s + this.n); }, {passive:false});
-    cv.addEventListener('dblclick', () => this.build(true));
+      if(was === 1 && this.moved && this.zone === 'chart' && this.trail.length > 1){ const a = this.trail[0], b = this.trail[this.trail.length - 1], dt = performance.now() - a.t;
+        const v = dt > 0 && dt < 160 ? (b.x - a.x) / Math.max(16, b.t - a.t) : 0; if(Math.abs(v) > .25) this.kinetic(v); }
+      if(!tap) return;
+      const now = Date.now(), dbl = this.lastTap && now - this.lastTap.t < 320 && Math.hypot(p.x - this.lastTap.x, p.y - this.lastTap.y) < 30; this.lastTap = {t:now, x:p.x, y:p.y};
+      if(this.zone === 'price'){ if(dbl || (this.pm && p.y > geo().y1 - 26)){ this.pm = null; this.frame(); } return; }
+      if(this.zone === 'time'){ if(dbl){ this.build(true); } return; }
+      if(dbl && !this.tool){ this.lastTap = null; this.pm = null; this.cross = null; this.build(true); return; }
+      this.tap(p); };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', e => { this.pts.delete(e.pointerId); clearTimeout(this.lp); this.crossMode = false; this.pinch = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); this.stopKinetic(); const p = pos(e), anchor = this.s + p.x / this.bwOf() - .5;
+      if(e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)){ this.setN(this.n * Math.exp(e.deltaY * .0025)); this.s = anchor + .5 - p.x / this.bwOf(); }
+      else this.s += e.deltaX / this.bwOf();
+      this.clampS(); this.frame(); }, {passive:false});
   }
+  bwOf(){ return (this.cv.clientWidth - 62) / this.n; }
+  setN(n){ const L = this.bars.length; this.n = Math.max(10, Math.min(Math.max(L * 1.3, 40) + 10, n)); }
+  clampS(){ const L = this.bars.length; this.s = Math.max(-this.n * .2, Math.min(Math.max(0, L - this.n * .5), this.s)); }
+  scaleNow(){ return this.pm ? {...this.pm} : this.G ? {mid:(this.G.hi + this.G.lo) / 2, half:(this.G.hi - this.G.lo) / 2} : {mid:0, half:10}; }
+  frame(){ if(this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
+  kinetic(v){ this.stopKinetic(); let last = performance.now();
+    const step = now => { const dt = Math.min(40, now - last); last = now; const before = this.s; this.s -= v * dt / this.bwOf(); this.clampS(); this.draw();
+      v *= Math.pow(.94, dt / 16); if(Math.abs(v) > .02 && this.s !== before) this.kin = requestAnimationFrame(step); else this.kin = 0; };
+    this.kin = requestAnimationFrame(step); }
+  stopKinetic(){ if(this.kin){ cancelAnimationFrame(this.kin); this.kin = 0; } }
   tap(p){
     if(this.tool && this.G && p.y < this.G.y1){
       let xf = this.s + p.x / this.bw - .5, price = this.G.P(p.y);
@@ -797,7 +861,7 @@ class TVChart {
   select(k, reveal){
     this.sel = k; this.cross = null;
     if(k != null && reveal){ const t = (this.d.trades || [])[k], i = t ? this.idx.get(hmOf(OPEN_MIN + Math.floor((mins(t.t1 || '') - OPEN_MIN) / this.tf) * this.tf)) : null;
-      if(i != null && (i < this.s || i >= this.s + this.n)){ this.s = Math.max(0, Math.min(this.bars.length - Math.min(this.n, this.bars.length), i - Math.floor(this.n / 3))); } }
+      if(i != null && (i < this.s || i >= this.s + this.n)){ this.s = i - this.n / 3; this.clampS(); } }
     this.renderList(); this.draw();
   }
   renderList(){
@@ -808,8 +872,6 @@ class TVChart {
       const nm = `${t.k ? Math.round(t.k) : ''} ${t.opt || ''}`.trim() || t.sym || '';
       return `<button data-k="${k}" class="${k === this.sel ? 'on' : ''}"><span class="n">${esc(t.t1 || '')}${t.t2 ? '–' + esc(t.t2) : ''}</span><span><b class="${t.opt === 'CE' ? 'up' : t.opt === 'PE' ? 'down' : ''}">${esc(nm)}</b> <small>×${t.q}</small></span><b class="n ${t.open ? '' : cls(t.pnl)}">${t.open ? 'OPEN' : srs(t.pnl)}</b></button>`; }).join('');
   }
-  pan(k){ const L = this.bars.length; this.s = Math.max(0, Math.min(Math.max(0, L - 5), this.s + k)); this.draw(); }
-  zoomTo(n, end){ const L = this.bars.length; n = Math.max(12, Math.min(Math.max(L, 12) + 20, n)); this.n = n; this.s = Math.max(0, Math.min(Math.max(0, L - 5), end - n)); this.draw(); }
 
   draw(){
     const cv = this.cv, dpr = devicePixelRatio || 1, W = cv.clientWidth || 340, H = cv.clientHeight || 300;
@@ -820,7 +882,8 @@ class TVChart {
     g.font = '10px "JetBrains Mono", monospace';
     const b = this.bars, d = this.d;
     if(!b.length){ g.fillStyle = '#7d889b'; g.font = '13px "Inter Tight", sans-serif'; g.textAlign = 'center'; g.fillText(this.empty || 'Chart appears once the engine sends data', W / 2, H / 2); this.leg.innerHTML = ''; return; }
-    this.bw = x1 / this.n; const s = this.s, e = Math.min(b.length, s + this.n), vis = b.slice(s, e);
+    this.bw = x1 / this.n; const s = this.s, si = Math.max(0, Math.floor(s)), e = Math.min(b.length, Math.ceil(s + this.n) + 1), vis = b.slice(si, e);
+    if(!vis.length){ this.s = Math.max(0, b.length - this.n + 3); return this.draw(); }
     // ----- levels for this day
     const lv = []; const pd = d.pd;
     if(IND.prev && d.prev) lv.push({p:d.prev, c:'#787b86', t:'Prev close', dash:[4, 4]});
@@ -831,15 +894,16 @@ class TVChart {
     const span0 = hi - lo || 10;
     for(const v of [...lv.map(x => x.p), ...(cpr ? [cpr.hi, cpr.lo] : [])]) if(v > lo - span0 * .5 && v < hi + span0 * .5){ lo = Math.min(lo, v); hi = Math.max(hi, v); }
     const pad = (hi - lo) * .07 || 5; lo -= pad; hi += pad;
+    if(this.pm){ lo = this.pm.mid - this.pm.half; hi = this.pm.mid + this.pm.half; }
     const Y = v => y0 + (hi - v) * (y1 - y0) / (hi - lo), X = i => (i - s + .5) * this.bw, P = y => hi - (y - y0) * (hi - lo) / (y1 - y0);
-    this.G = {Y, P, y1};
+    this.G = {Y, P, y1, lo, hi, ppp:(hi - lo) / (y1 - y0)};
     // grid + labels
     const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(v => (hi - lo) / v <= 7) || 2000;
     g.textBaseline = 'middle'; g.textAlign = 'left';
     for(let p = Math.ceil(lo / step) * step; p <= hi; p += step){ const y = Math.round(Y(p)) + .5; g.strokeStyle = '#1b2230'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(x1, y); g.stroke(); g.fillStyle = '#787b86'; g.fillText(p.toLocaleString('en-IN'), x1 + 6, y); }
     const stepT = [1, 2, 5, 10, 15, 30, 60, 120, 240].find(m => m % this.tf === 0 && (m / this.tf) * this.bw >= 54) || 240;
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    for(let i = s; i < e; i++) if(b[i].m % stepT === 0){ const x = Math.round(X(i)) + .5; g.strokeStyle = '#161c27'; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, H - TB); g.stroke(); g.fillStyle = '#787b86'; g.fillText(b[i].t, Math.min(Math.max(X(i), 16), x1 - 16), H - 6); }
+    for(let i = si; i < e; i++) if(b[i].m % stepT === 0){ const x = Math.round(X(i)) + .5; g.strokeStyle = '#161c27'; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, H - TB); g.stroke(); g.fillStyle = '#787b86'; g.fillText(b[i].t, Math.min(Math.max(X(i), 16), x1 - 16), H - 6); }
     g.save(); g.beginPath(); g.rect(0, 0, x1, y1); g.clip();
     // CPR band
     if(cpr){ g.fillStyle = 'rgba(167,139,250,.10)'; g.fillRect(0, Y(cpr.hi), x1, Math.max(1, Y(cpr.lo) - Y(cpr.hi)));
@@ -850,18 +914,18 @@ class TVChart {
     if(cpr) tag('CPR', Y(cpr.hi), '#a78bfa');
     // candles
     const bw = Math.max(1, this.bw * .7);
-    for(let i = s; i < e; i++){ const r = b[i], x = X(i), c = r.c >= r.o ? UPC : DNC; g.strokeStyle = c; g.lineWidth = 1;
+    for(let i = si; i < e; i++){ const r = b[i], x = X(i), c = r.c >= r.o ? UPC : DNC; g.strokeStyle = c; g.lineWidth = 1;
       g.beginPath(); g.moveTo(Math.round(x) + .5, Y(r.h)); g.lineTo(Math.round(x) + .5, Y(r.l)); g.stroke();
       g.fillStyle = c; g.fillRect(x - bw / 2, Y(Math.max(r.o, r.c)), bw, Math.max(1, Math.abs(Y(r.o) - Y(r.c)))); }
-    const line = (key, col, w) => { g.strokeStyle = col; g.lineWidth = w || 1.3; g.beginPath(); let st = false; for(let i = s; i < e; i++){ const v = b[i][key]; if(v == null){ st = false; continue; } const x = X(i), y = Y(v); st ? g.lineTo(x, y) : g.moveTo(x, y); st = true; } g.stroke(); };
+    const line = (key, col, w) => { g.strokeStyle = col; g.lineWidth = w || 1.3; g.beginPath(); let st = false; for(let i = si; i < e; i++){ const v = b[i][key]; if(v == null){ st = false; continue; } const x = X(i), y = Y(v); st ? g.lineTo(x, y) : g.moveTo(x, y); st = true; } g.stroke(); };
     if(IND.ema){ line('e9', '#f0b90b'); line('e21', '#2962ff'); }
-    if(IND.st){ g.lineWidth = 1.6; for(let i = Math.max(s, 1); i < e; i++){ const a = b[i - 1], c = b[i]; if(a.st == null || c.st == null || a.sd !== c.sd) continue;
+    if(IND.st){ g.lineWidth = 1.6; for(let i = Math.max(si, 1); i < e; i++){ const a = b[i - 1], c = b[i]; if(a.st == null || c.st == null || a.sd !== c.sd) continue;
       g.strokeStyle = c.sd === 1 ? UPC : DNC; g.beginPath(); g.moveTo(X(i - 1), Y(a.st)); g.lineTo(X(i), Y(c.st)); g.stroke(); } }
     // signals + trades (quiet markers; tap one for details)
     const at = hm => this.idx.get(hmOf(OPEN_MIN + Math.floor((mins(hm) - OPEN_MIN) / this.tf) * this.tf));
     this.hits = []; this.notes = new Map(); const note = (i, t, c) => { if(i == null) return; (this.notes.get(i) || this.notes.set(i, []).get(i)).push([t, c]); };
     const tri = (x, y, up, col, sz) => { g.fillStyle = col; g.beginPath(); if(up){ g.moveTo(x, y); g.lineTo(x - sz, y + sz * 1.5); g.lineTo(x + sz, y + sz * 1.5); } else { g.moveTo(x, y); g.lineTo(x - sz, y - sz * 1.5); g.lineTo(x + sz, y - sz * 1.5); } g.closePath(); g.fill(); };
-    const vis_ = i => i != null && i >= s && i < e, slotB = new Map(), slotA = new Map(), off = (m, i) => { const v = m.get(i) || 0; m.set(i, v + 1); return v * 13; };
+    const vis_ = i => i != null && i >= si && i < e, slotB = new Map(), slotA = new Map(), off = (m, i) => { const v = m.get(i) || 0; m.set(i, v + 1); return v * 13; };
     if(IND.sig) for(const x of d.signals || []){ const i = at(x.tm); if(i == null) continue; const ce = x.side === 'CE', t = /Trade 2/.test(x.set) ? 'T2' : 'T1', col = ce ? UPC : DNC;
       const res = /TARGET/i.test(x.r || '') ? '✓' : /STOP/i.test(x.r || '') ? '✗' : /TIME/i.test(x.r || '') ? '⏱' : '⏳';
       note(i, `Signal ${t} · BUY ${x.side} · entry ${n2(x.e)} · SL ${n2(x.sl)} · target ${n2(x.tg)}${x.r ? ' · ' + x.r : ''}${x.p != null ? ' (' + (x.p >= 0 ? '+' : '') + x.p + ' pts)' : ''}`, col);
@@ -914,6 +978,7 @@ class TVChart {
         g.strokeStyle = '#9b59b6'; g.lineWidth = 1.4; g.strokeRect(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya)); } }
     if(this.pend){ g.fillStyle = '#2962ff'; g.beginPath(); g.arc(XM(this.pend[0]), Y(this.pend[1]), 5, 0, 7); g.fill(); }
     g.restore();
+    if(this.pm){ g.fillStyle = '#2962ff'; g.fillRect(x1 + 6, y1 - 22, 44, 18); g.fillStyle = '#fff'; g.font = '700 10px "Inter Tight", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AUTO', x1 + 28, y1 - 13); g.textBaseline = 'alphabetic'; }
     // last price tag
     const last = b[b.length - 1], yl = Y(last.c);
     if(yl > y0 && yl < y1){ g.fillStyle = last.c >= last.o ? UPC : DNC; g.fillRect(x1 + 1, yl - 9, AX - 2, 18); g.fillStyle = '#fff'; g.font = '600 10.5px "JetBrains Mono", monospace'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(last.c.toFixed(2), x1 + 5, yl); }
@@ -921,14 +986,14 @@ class TVChart {
     panes.forEach((pn, k) => { const top = y1 + k * PH, bot = top + PH; g.strokeStyle = '#2a2e39'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, top + .5); g.lineTo(W, top + .5); g.stroke();
       const lo2 = 0, hi2 = pn === 'rsi' ? 100 : Math.max(50, ...vis.map(r => Math.max(r.adx || 0, r.pdi || 0, r.mdi || 0))), Y2 = v => top + 6 + (hi2 - v) * (PH - 12) / (hi2 - lo2);
       const lvls = pn === 'rsi' ? [30, 70] : [25]; g.setLineDash([3, 3]); g.strokeStyle = '#363a45'; for(const v of lvls){ g.beginPath(); g.moveTo(0, Y2(v)); g.lineTo(x1, Y2(v)); g.stroke(); g.fillStyle = '#787b86'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '10px "JetBrains Mono", monospace'; g.fillText(v, x1 + 6, Y2(v)); } g.setLineDash([]);
-      const pl = (key, col) => { g.strokeStyle = col; g.lineWidth = 1.3; g.beginPath(); let st = false; for(let i = s; i < e; i++){ const v = b[i][key]; if(v == null){ st = false; continue; } const x = X(i), y = Y2(v); st ? g.lineTo(x, y) : g.moveTo(x, y); st = true; } g.stroke(); };
+      const pl = (key, col) => { g.strokeStyle = col; g.lineWidth = 1.3; g.beginPath(); let st = false; for(let i = si; i < e; i++){ const v = b[i][key]; if(v == null){ st = false; continue; } const x = X(i), y = Y2(v); st ? g.lineTo(x, y) : g.moveTo(x, y); st = true; } g.stroke(); };
       g.save(); g.beginPath(); g.rect(0, top, x1, PH); g.clip();
       if(pn === 'rsi') pl('rsi', '#7e57c2'); else { pl('pdi', UPC); pl('mdi', DNC); pl('adx', '#e7ecf3'); }
       g.restore(); const r = b[e - 1]; g.font = '600 10px "Inter Tight", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#b2b5be';
       g.fillText(pn === 'rsi' ? `RSI 14  ${r.rsi != null ? r.rsi.toFixed(1) : '–'}` : `ADX 14  ${r.adx != null ? r.adx.toFixed(1) : '–'}  +DI ${r.pdi != null ? r.pdi.toFixed(1) : '–'}  −DI ${r.mdi != null ? r.mdi.toFixed(1) : '–'}`, 6, top + 14); });
     // crosshair
-    let ci = e - 1;
-    if(this.cross){ const cx = this.cross.x, cy = this.cross.y; ci = Math.max(s, Math.min(e - 1, Math.floor(s + cx / this.bw)));
+    let ci = Math.max(si, Math.min(e - 1, Math.floor(s + this.n - .5)));
+    if(this.cross){ const cx = this.cross.x, cy = this.cross.y; ci = Math.max(si, Math.min(e - 1, Math.round(s + cx / this.bw - .5)));
       const xs = Math.round(X(ci)) + .5; g.strokeStyle = 'rgba(178,181,190,.55)'; g.setLineDash([4, 4]); g.lineWidth = 1;
       g.beginPath(); g.moveTo(xs, y0); g.lineTo(xs, H - TB); g.stroke();
       if(cy < y1){ g.beginPath(); g.moveTo(0, Math.round(cy) + .5); g.lineTo(x1, Math.round(cy) + .5); g.stroke(); g.setLineDash([]);
@@ -1014,13 +1079,178 @@ async function openDay(d, live){
 function showDay(refresh){ DC.set(showDay.rec, !refresh); }
 $('dayList')?.addEventListener('click', e => { const d = e.target.closest('[data-day]')?.dataset.day; if(d) openDay(d); });
 
+
+// ---------- Analysis (progress, monthly P&L, patterns)
+const MAX_TRADES = 4, REVENGE_MIN = 10;
+const kfmt = v => { const a = Math.abs(v), sg = v >= 0 ? '+' : '−'; return sg + (a >= 1e5 ? (a / 1e5).toFixed(1) + 'L' : a >= 1e3 ? (a / 1e3).toFixed(1) + 'k' : Math.round(a)); };
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const wdOf = d => new Date(d + 'T12:00:00+05:30').getUTCDay();
+let ADAYS = null, AMON = null, ALOAD = null;
+
+async function loadAnalysis(force){
+  if(ALOAD && !force) return ALOAD;
+  ALOAD = (async () => {
+    const days = {}, today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+    const put = (d, trades, pnl) => { const t = (trades || []).filter(x => !x.open); if(!t.length && pnl == null) return;
+      days[d] = {trades:t, pnl:t.length ? t.reduce((a, x) => a + (x.pnl || 0), 0) : pnl}; };
+    for(const [d, t] of Object.entries(ls.get('auto', {}))) put(d, t);
+    if(GH()){
+      try{ const j = await ghGet('index.json'); if(j?.days){ DAYIDX = j.days; ls.set('dayIdx', DAYIDX); } }catch(e){}
+      const months = [...new Set(Object.keys(DAYIDX).map(d => d.slice(0, 7)))].sort();
+      for(const m of months){
+        const cur = m === today.slice(0, 7); let led = cur ? null : ls.get('led_' + m, null);
+        if(!led){ try{ led = await ghGet(`trades/${m}.json`); if(led && !cur) ls.set('led_' + m, led); }catch(e){ led = null; } }
+        const have = led?.days || {};
+        for(const d of Object.keys(DAYIDX).filter(x => x.startsWith(m))){
+          if(have[d]){ put(d, have[d].trades, have[d].pnl); continue; }
+          let rec = d === today ? null : ls.get('dtr_' + d, null);     // older days before the ledger existed: read the day file once
+          if(!rec){ try{ const f = await ghGet(`days/${d}.json`); rec = {trades:f?.trades || []}; if(d !== today) ls.set('dtr_' + d, rec); }catch(e){ rec = null; } }
+          if(rec?.trades?.length) put(d, rec.trades); else if(!days[d]) put(d, [], DAYIDX[d]?.pnl ?? null);
+        }
+      }
+    }
+    ADAYS = days; return days;
+  })();
+  return ALOAD;
+}
+
+function stats(dayList){
+  const tr = [], dp = [];
+  for(const [d, v] of dayList){ dp.push([d, v.pnl || 0, v.trades.length]);
+    v.trades.forEach((t, k) => { const m1 = mins(t.t1 || '09:15'), m2 = t.t2 ? mins(t.t2) : m1; tr.push({...t, d, k, m1, m2, hold:Math.max(0, m2 - m1)}); }); }
+  const w = tr.filter(t => t.pnl > 0), l = tr.filter(t => t.pnl <= 0), gw = w.reduce((a, t) => a + t.pnl, 0), gl = -l.reduce((a, t) => a + t.pnl, 0);
+  const net = dp.reduce((a, x) => a + x[1], 0), green = dp.filter(x => x[1] > 0).length;
+  // discipline: trades beyond the daily limit, and revenge trades (entered soon after a loss)
+  let extra = [], revenge = [];
+  for(const [d, v] of dayList){ const ts = v.trades.slice().sort((a, b) => mins(a.t1 || '') - mins(b.t1 || ''));
+    ts.forEach((t, i) => { if(i >= MAX_TRADES) extra.push(t);
+      const prev = ts.slice(0, i).filter(p => p.t2 && (p.pnl || 0) < 0 && mins(t.t1 || '') - mins(p.t2) >= 0 && mins(t.t1 || '') - mins(p.t2) <= REVENGE_MIN);
+      if(prev.length) revenge.push(t); }); }
+  const sum = a => a.reduce((s, t) => s + (t.pnl || 0), 0), overDays = dayList.filter(([, v]) => v.trades.length > MAX_TRADES).length;
+  const pf = gl ? gw / gl : gw ? 9.99 : 0, wr = tr.length ? w.length / tr.length : 0;
+  const lin = (v, a, b) => Math.max(0, Math.min(100, (v - a) / (b - a) * 100));
+  const sub = {edge:lin(pf, .5, 2), acc:lin(wr, .2, .6), disc:dp.length ? Math.max(0, 100 * (1 - .6 * overDays / dp.length - .4 * (tr.length ? revenge.length / tr.length : 0))) : 0, cons:lin(dp.length ? green / dp.length : 0, .3, .7)};
+  const score = Math.round(.3 * sub.edge + .2 * sub.acc + .3 * sub.disc + .2 * sub.cons);
+  const rule = [...new Set([...extra, ...revenge])];
+  return {rule, rulePnl:sum(rule), tr, dp, net, green, pf, wr, gw, gl, avgW:w.length ? gw / w.length : 0, avgL:l.length ? -gl / l.length : 0, extra, revenge, extraPnl:sum(extra), revPnl:sum(revenge), overDays, sub, score};
+}
+
+function ring(score){
+  const r = 52, c = 2 * Math.PI * r, col = score >= 75 ? 'var(--up)' : score >= 55 ? 'var(--acc)' : score >= 40 ? 'var(--warn)' : 'var(--down)';
+  return `<svg viewBox="0 0 130 130" class="ring"><circle cx="65" cy="65" r="${r}" stroke="#1b2230" stroke-width="12" fill="none"/>
+    <circle cx="65" cy="65" r="${r}" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${c * score / 100} ${c}" transform="rotate(-90 65 65)"/>
+    <text x="65" y="66" text-anchor="middle" class="rs">${score}</text><text x="65" y="88" text-anchor="middle" class="rl">/ 100</text></svg>`;
+}
+function divBars(rows){                     // label | trades | win% | P&L with a bar centred on zero
+  const mx = Math.max(1, ...rows.map(r => Math.abs(r.pnl)));
+  return rows.map(r => `<div class="dvb"><span>${esc(r.k)}</span><small class="n">${r.n} · ${r.n ? Math.round(100 * r.w / r.n) : 0}%</small>
+    <i><b style="${r.pnl >= 0 ? 'left:50%' : 'right:50%'};width:${50 * Math.abs(r.pnl) / mx}%;background:${r.pnl >= 0 ? 'var(--up)' : 'var(--down)'}"></b></i><b class="n ${cls(r.pnl)}">${kfmt(r.pnl)}</b></div>`).join('');
+}
+function group(tr, key, order){
+  const m = new Map(); for(const t of tr){ const k = key(t); if(k == null) continue; const g = m.get(k) || {k, n:0, w:0, pnl:0}; g.n++; if(t.pnl > 0) g.w++; g.pnl += t.pnl || 0; m.set(k, g); }
+  return (order || [...m.keys()]).filter(k => m.has(k)).map(k => m.get(k));
+}
+
+async function renderAnalysis(){
+  const box = $('anaBody'); if(!box) return;
+  if(!ADAYS) box.innerHTML = '<div class="empty">Loading your trading history…</div>';
+  const days = await loadAnalysis();
+  const all = Object.entries(days).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  if(!all.length){ box.innerHTML = '<div class="card"><div class="empty">Your analysis appears after your first trading day with the engine running. Connect GitHub in ⚙︎ to keep every day.</div></div>'; return; }
+  const S0 = stats(all), last10 = stats(all.slice(-10)), prev10 = all.length >= 15 ? stats(all.slice(-20, -10)) : null;
+  const lvl = S0.score >= 75 ? 'Pro discipline' : S0.score >= 55 ? 'Consistent' : S0.score >= 40 ? 'Finding your edge' : 'Rebuild phase';
+  const dlt = prev10 ? last10.score - prev10.score : null;
+  const subRow = (k, v, tip) => `<div class="sb"><span>${k}</span><i><b style="width:${v}%"></b></i><small class="n">${Math.round(v)}</small><em>${tip}</em></div>`;
+  // ---- month calendar
+  const months = [...new Set(all.map(([d]) => d.slice(0, 7)))].sort();
+  if(!AMON || !months.includes(AMON)) AMON = months[months.length - 1];
+  const md = all.filter(([d]) => d.startsWith(AMON)), MS = stats(md), [yy, mm] = AMON.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(yy, mm, 0)).getUTCDate(), mx = Math.max(1, ...md.map(([, v]) => Math.abs(v.pnl || 0)));
+  let cells = '', started = false;
+  for(let dd = 1; dd <= lastDay; dd++){ const ds = `${AMON}-${String(dd).padStart(2, '0')}`, wd = wdOf(ds); if(wd === 0 || wd === 6) continue;
+    if(!started){ for(let k = 1; k < wd; k++) cells += '<div class="cd blank"></div>'; started = true; }
+    const v = days[ds], p = v?.pnl || 0, a = v ? .18 + .62 * Math.abs(p) / mx : 0;
+    cells += v ? `<button class="cd" data-day="${ds}" style="background:${p >= 0 ? `rgba(46,189,133,${a})` : `rgba(246,70,93,${a})`}"><span>${dd}</span><b class="n">${kfmt(p)}</b><small>${v.trades.length || ''}${v.trades.length ? 't' : ''}</small></button>`
+      : `<div class="cd off"><span>${dd}</span></div>`; }
+  const best = md.reduce((a, x) => !a || x[1].pnl > a[1].pnl ? x : a, null), worst = md.reduce((a, x) => !a || x[1].pnl < a[1].pnl ? x : a, null);
+  // ---- 12-month bars
+  const mt = months.slice(-12).map(m => [m, all.filter(([d]) => d.startsWith(m)).reduce((a, [, v]) => a + (v.pnl || 0), 0)]), mmx = Math.max(1, ...mt.map(x => Math.abs(x[1])));
+  const bars = `<div class="amb">${mt.map(([m, v]) => `<button data-mon="${m}" class="${m === AMON ? 'on' : ''}"><i><b style="height:${48 * Math.abs(v) / mmx}%;${v >= 0 ? 'bottom:50%' : 'top:50%'};background:${v >= 0 ? 'var(--up)' : 'var(--down)'}"></b></i><small>${MON[+m.slice(5) - 1]}</small><em class="n ${cls(v)}">${kfmt(v)}</em></button>`).join('')}</div>`;
+  // ---- equity + drawdown (by day)
+  let eq = 0, pk = 0; const pts = all.map(([d, v]) => { eq += v.pnl || 0; pk = Math.max(pk, eq); return {d, eq, dd:eq - pk}; });
+  const W = 340, H = 150, H2 = 50, emin = Math.min(0, ...pts.map(p => p.eq)), emax = Math.max(0, ...pts.map(p => p.eq)), dmin = Math.min(-1, ...pts.map(p => p.dd));
+  const ex = i => pts.length > 1 ? 4 + i * (W - 8) / (pts.length - 1) : W / 2, ey = v => 8 + (emax - v) * (H - 16) / ((emax - emin) || 1), dy = v => H + 6 + (v / dmin) * (H2 - 8);
+  const eqPath = pts.map((p, i) => `${i ? 'L' : 'M'}${ex(i).toFixed(1)},${ey(p.eq).toFixed(1)}`).join(''), ddPath = `M${ex(0)},${H + 6}` + pts.map((p, i) => `L${ex(i).toFixed(1)},${dy(p.dd).toFixed(1)}`).join('') + `L${ex(pts.length - 1)},${H + 6}Z`;
+  const maxDD = Math.min(0, ...pts.map(p => p.dd));
+  const eqSvg = `<svg viewBox="0 0 ${W} ${H + H2 + 8}" class="eqs"><line x1="0" x2="${W}" y1="${ey(0)}" y2="${ey(0)}" stroke="#2a2e39" stroke-dasharray="4 4"/>
+    <path d="${eqPath}" fill="none" stroke="${S0.net >= 0 ? 'var(--up)' : 'var(--down)'}" stroke-width="2.2" stroke-linejoin="round"/>
+    ${pts.length ? `<circle cx="${ex(pts.length - 1)}" cy="${ey(pts[pts.length - 1].eq)}" r="4" fill="${S0.net >= 0 ? 'var(--up)' : 'var(--down)'}"/>` : ''}
+    <path d="${ddPath}" fill="rgba(246,70,93,.28)" stroke="rgba(246,70,93,.7)"/><text x="4" y="${H + H2 + 4}" class="sv">drawdown</text></svg>`;
+  // ---- patterns
+  const T = S0.tr;
+  const byTime = group(T, t => { const b = Math.floor((t.m1 - 555) / 30); return b < 0 ? null : hmOf(555 + b * 30); }, Array.from({length:13}, (_, i) => hmOf(555 + i * 30)));
+  const byWd = group(T, t => WD[wdOf(t.d)], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
+  const bySide = group(T, t => t.opt || null, ['CE', 'PE']);
+  const byHold = group(T, t => t.hold < 5 ? '< 5 min' : t.hold < 15 ? '5–15 min' : t.hold < 30 ? '15–30 min' : '30 min +', ['< 5 min', '5–15 min', '15–30 min', '30 min +']);
+  const byN = group(all.map(([d, v]) => ({pnl:v.pnl || 0, n:v.trades.length})), x => x.n <= 2 ? '1–2 trades' : x.n <= MAX_TRADES ? `3–${MAX_TRADES} trades` : `${MAX_TRADES + 1}+ trades`, ['1–2 trades', `3–${MAX_TRADES} trades`, `${MAX_TRADES + 1}+ trades`]);
+  // ---- insights, biggest money effect first
+  const ins = [];
+  if(S0.extra.length) ins.push({v:S0.extraPnl, i:'🚦', t:`Trades after your ${MAX_TRADES}th of the day: ${S0.extra.length} trade${S0.extra.length > 1 ? 's' : ''}, ${srs(S0.extraPnl)}.`, a:S0.extraPnl < 0 ? `Stopping at ${MAX_TRADES} would have saved ${srs(-S0.extraPnl).replace('+', '')}.` : 'Extra trades have paid so far; keep watching.'});
+  if(S0.revenge.length) ins.push({v:S0.revPnl, i:'😤', t:`Trades taken within ${REVENGE_MIN} min of a loss: ${S0.revenge.length}, ${srs(S0.revPnl)}.`, a:S0.revPnl < 0 ? 'Take a 10-minute break after a losing trade.' : 'Quick re-entries have worked so far.'});
+  const bt = byTime.filter(g => g.n >= 3).sort((a, b) => a.pnl - b.pnl);
+  if(bt.length >= 2){ const w = bt[0], b = bt[bt.length - 1]; if(w.pnl < 0) ins.push({v:w.pnl, i:'⏰', t:`Your weakest time is ${w.k}–${hmOf(mins(w.k) + 30)}: ${w.n} trades, ${srs(w.pnl)}.`, a:b.pnl > 0 ? `Your best is ${b.k}–${hmOf(mins(b.k) + 30)} (${srs(b.pnl)}).` : 'Consider skipping this window.'}); }
+  const ce = bySide.find(g => g.k === 'CE'), pe = bySide.find(g => g.k === 'PE');
+  if(ce && pe && ce.n >= 3 && pe.n >= 3 && Math.sign(ce.pnl) !== Math.sign(pe.pnl)){ const g = ce.pnl < pe.pnl ? ce : pe, o = g === ce ? pe : ce; ins.push({v:g.pnl, i:'⚖️', t:`${g.k} trades: ${srs(g.pnl)} (${Math.round(100 * g.w / g.n)}% wins) vs ${o.k}: ${srs(o.pnl)}.`, a:`Be pickier with ${g.k} entries.`}); }
+  const qh = byHold.find(g => g.k === '< 5 min'); if(qh && qh.n >= 3 && qh.pnl < 0) ins.push({v:qh.pnl, i:'⚡', t:`Trades closed in under 5 minutes: ${qh.n}, ${srs(qh.pnl)}.`, a:'Let trades reach your stop or target instead of exiting early.'});
+  if(S0.avgL && S0.avgW && S0.avgW < Math.abs(S0.avgL)) ins.push({v:-(Math.abs(S0.avgL) - S0.avgW) * S0.tr.length / 2, i:'📏', t:`Average win ₹${Math.round(S0.avgW).toLocaleString('en-IN')} is smaller than average loss ₹${Math.round(Math.abs(S0.avgL)).toLocaleString('en-IN')}.`, a:'Your stops are wider than your targets. Aim for at least 1.5× reward to risk.'});
+  ins.sort((a, b) => a.v - b.v);
+  // ---- records & streaks
+  let cur = 0, curT = 0, bestG = 0, run = 0; for(const [, v] of all){ if(v.pnl > 0){ run++; bestG = Math.max(bestG, run); } else run = 0; }
+  for(let i = all.length - 1; i >= 0; i--){ const s = Math.sign(all[i][1].pnl || 0); if(!curT) curT = s; if(s === curT && s) cur++; else break; }
+  const bd = all.reduce((a, x) => !a || x[1].pnl > a[1].pnl ? x : a, null), wd = all.reduce((a, x) => !a || x[1].pnl < a[1].pnl ? x : a, null);
+  const bigW = T.reduce((a, t) => Math.max(a, t.pnl || 0), 0), bigL = T.reduce((a, t) => Math.min(a, t.pnl || 0), 0);
+  const fd = d => d ? new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '–';
+
+  box.innerHTML = `
+  <div class="card ahero"><div class="ahl">${ring(S0.score)}<div><small class="mute">TRADER SCORE</small><h2 class="alv">${lvl}</h2>
+      <div class="dl ${dlt == null ? '' : dlt >= 0 ? 'up' : 'down'}">${dlt == null ? `Trend shows after 15 trading days (${all.length} so far)` : `${dlt >= 0 ? '▲' : '▼'} ${Math.abs(dlt)} vs previous 10 days`}</div>
+      <small class="mute">${T.length} trades · ${all.length} days · net <b class="n ${cls(S0.net)}">${srs(S0.net)}</b></small></div></div>
+    ${subRow('Edge', S0.sub.edge, `profit factor ${S0.pf.toFixed(2)}`)}${subRow('Accuracy', S0.sub.acc, `${Math.round(100 * S0.wr)}% winning trades`)}
+    ${subRow('Discipline', S0.sub.disc, `${S0.overDays} day${S0.overDays === 1 ? '' : 's'} over ${MAX_TRADES} trades · ${S0.revenge.length} revenge`)}${subRow('Consistency', S0.sub.cons, `${S0.green}/${all.length} green days`)}</div>
+  ${(S0.extra.length || S0.revenge.length) ? `<div class="card cost"><small>COST OF BREAKING YOUR RULES</small><b class="n ${cls(S0.rulePnl)}">${srs(S0.rulePnl)}</b>
+    <span>${S0.extra.length} trades over the daily limit · ${S0.revenge.length} taken within ${REVENGE_MIN} min of a loss</span></div>` : ''}
+  <div class="card"><div class="mh"><button data-step="-1" aria-label="Previous month" ${months.indexOf(AMON) <= 0 ? 'disabled' : ''}>‹</button><div><h2>${MON[mm - 1]} ${yy}</h2><b class="n ${cls(MS.net)}">${srs(MS.net)}</b></div>
+      <button data-step="1" aria-label="Next month" ${months.indexOf(AMON) >= months.length - 1 ? 'disabled' : ''}>›</button></div>
+    <div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div>${cells}</div>
+    <div class="ms"><div><small>Green days</small><b class="n">${MS.green}/${md.length}</b></div><div><small>Win rate</small><b class="n">${Math.round(100 * MS.wr)}%</b></div>
+      <div><small>Best day</small><b class="n up">${best ? kfmt(best[1].pnl) : '–'}</b></div><div><small>Worst day</small><b class="n down">${worst ? kfmt(worst[1].pnl) : '–'}</b></div></div>
+    ${mt.length > 1 ? bars : ''}</div>
+  <div class="card"><div class="hd"><h2>Equity & drawdown</h2><small class="n">max DD ${srs(maxDD)}</small></div>${eqSvg}</div>
+  ${ins.length ? `<div class="card"><div class="hd"><h2>What the numbers say</h2></div>${ins.slice(0, 5).map(x => `<div class="ins"><span>${x.i}</span><div><b>${esc(x.t)}</b><small>${esc(x.a)}</small></div></div>`).join('')}</div>` : ''}
+  <div class="card"><div class="hd"><h2>Where your edge is</h2><small>trades · win%</small></div>
+    <h3 class="gh">Trades per day</h3>${divBars(byN.map(g => ({...g, n:g.n, w:g.w})))}
+    <h3 class="gh">Entry time</h3>${divBars(byTime)}<h3 class="gh">Weekday</h3>${divBars(byWd)}
+    <h3 class="gh">CE vs PE</h3>${divBars(bySide)}<h3 class="gh">Holding time</h3>${divBars(byHold)}</div>
+  <div class="card rec"><div class="hd"><h2>Records</h2></div><div class="rg">
+    <div><small>Best day</small><b class="n up">${bd ? srs(bd[1].pnl) : '–'}</b><em>${fd(bd?.[0])}</em></div><div><small>Worst day</small><b class="n down">${wd ? srs(wd[1].pnl) : '–'}</b><em>${fd(wd?.[0])}</em></div>
+    <div><small>Biggest win</small><b class="n up">${srs(bigW)}</b></div><div><small>Biggest loss</small><b class="n down">${srs(bigL)}</b></div>
+    <div><small>Longest green streak</small><b class="n">${bestG} day${bestG === 1 ? '' : 's'}</b></div><div><small>Current streak</small><b class="n ${curT > 0 ? 'up' : curT < 0 ? 'down' : ''}">${cur} ${curT > 0 ? 'green' : curT < 0 ? 'red' : ''}</b></div>
+    <div><small>Avg trades / day</small><b class="n">${(T.length / all.length).toFixed(1)}</b></div><div><small>Expectancy / trade</small><b class="n ${cls(S0.net)}">${T.length ? srs(S0.net / T.length) : '–'}</b></div></div></div>`;
+}
+$('anaBody')?.addEventListener('click', e => {
+  const st = e.target.closest('[data-step]'); if(st){ const ms = [...new Set(Object.keys(ADAYS || {}).map(d => d.slice(0, 7)))].sort(); const i = ms.indexOf(AMON) + +st.dataset.step; if(ms[i]){ AMON = ms[i]; renderAnalysis(); } return; }
+  const mo = e.target.closest('[data-mon]'); if(mo){ AMON = mo.dataset.mon; renderAnalysis(); return; }
+  const d = e.target.closest('[data-day]')?.dataset.day; if(d) openDay(d);
+});
+$('anaRefresh')?.addEventListener('click', () => { ADAYS = null; loadAnalysis(true).then(renderAnalysis); });
+
 // ---------- setup + routing
 $('saveTopic').onclick = () => { const t = $('tpc').value.trim(); if(!/^[A-Za-z0-9_-]{6,64}$/.test(t)){ $('tpc').focus(); return; }
   const gr = $('ghRepo').value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''), gt = $('ghTok').value.trim();
   CONF = {topic:t, server:($('srv').value.trim() || 'https://ntfy.sh'), gh:(gr && gt) ? {repo:gr, token:gt} : (CONF?.gh ? {...CONF.gh, repo:gr || CONF.gh.repo} : null)};
   if(gr && gt){ ls.set('conf', CONF); location.hash = '#journal'; route(); connect(); return; } ls.set('conf', CONF); location.hash = '#live'; route(); connect(); };
 $('gear').onclick = () => { $('tpc').value = CONF?.topic || ''; $('srv').value = CONF?.server || 'https://ntfy.sh'; $('ghRepo').value = CONF?.gh?.repo || 'srijant439-ctrl/nifty-data'; $('ghTok').value = ''; $('ghStat').textContent = CONF?.gh ? 'Checking…' : 'Not set in this app yet.'; if(CONF?.gh) ghStatus(false).then(t => $('ghStat').textContent = t); $('setup').hidden = false; ['live','markets','size','journal'].forEach(v => $('v-' + v).hidden = true); };
-const VIEWS = ['live','markets','size','journal'];
+const VIEWS = ['live','markets','size','journal','analysis'];
 function route(){
   if(!CONF?.topic){ $('setup').hidden = false; VIEWS.forEach(v => $('v-' + v).hidden = true); return; }
   $('setup').hidden = true;
@@ -1030,6 +1260,7 @@ function route(){
   if(ok === 'markets') loadMarketWidgets();
   if(ok === 'live') drawSpark();
   if(ok === 'journal'){ renderJournal(); renderDays(); }
+  if(ok === 'analysis') renderAnalysis();
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
