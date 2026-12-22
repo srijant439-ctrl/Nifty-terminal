@@ -73,6 +73,11 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     <details style="margin-top:8px"><summary class="mute" style="font-size:13px;min-height:36px">Advanced</summary>
       <label for="srv">ntfy server</label><input id="srv" value="https://ntfy.sh" autocapitalize="off">
     </details>
+    <details style="margin-top:8px"><summary class="mute" style="font-size:13px;min-height:36px">Chart history (GitHub, optional)</summary>
+      <label for="ghRepo">Private repo</label><input id="ghRepo" placeholder="srijant439-ctrl/nifty-data" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="ghTok">Read-only token</label><input id="ghTok" type="password" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="mute" style="font-size:12px;margin:6px 0 0">Stored only on this phone. Use a token that can only read that one repo.</p>
+    </details>
     <button class="pri" id="saveTopic">Connect</button>
     <p class="mute" style="font-size:12px;margin-bottom:0">Saved only in this browser. The topic works like a password, so don't share it.</p>
   </div>
@@ -87,6 +92,14 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .range .bar i{position:absolute;top:-4px;width:3px;height:14px;border-radius:2px;background:#fff}
 .range .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
 .spark{width:100%;height:170px;display:block;margin-top:10px}
+.tfbar{margin-top:12px}.seg.sm button{min-height:32px;font-size:12px}
+.cbox canvas{width:100%;height:290px;display:block;touch-action:pan-y;border-radius:10px;background:#0b0f15;margin-top:8px}
+.cinfo{font-size:11px;color:var(--mute);margin-top:6px;line-height:1.55;min-height:34px}.cinfo b{color:var(--ink);font-weight:600}.cinfo i{font-style:normal;margin-right:10px}
+.dayrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;min-height:54px;font:inherit}
+.dayrow:last-child{border:0}.dayrow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.dayv{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:max(14px, env(safe-area-inset-top)) 12px 40px}
+.dayv .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.dayv #dc{height:360px}
 .meter{height:8px;border-radius:4px;background:var(--p2);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;border-radius:4px}
 .st{background:var(--p2);border-radius:12px;padding:10px}.st span{display:block;font-size:11px;color:var(--mute);font-weight:600}.st b{font-size:18px}
 .risk{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center}
@@ -120,7 +133,9 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     </div>
     <div class="range"><div class="bar"><i id="rngMark" style="left:50%"></i></div>
       <div class="lab n"><span id="rLo">L –</span><span id="rOp">O –</span><span id="rHi">H –</span></div></div>
-    <svg class="spark" id="spark" role="img" aria-label="Nifty intraday line"></svg>
+    <svg class="spark" id="spark" style="display:none" aria-hidden="true"></svg>
+    <div class="tfbar"><div class="seg sm" id="tfLive" role="group" aria-label="Timeframe"></div></div>
+    <div class="cbox"><canvas id="lc" role="img" aria-label="Nifty candlestick chart"></canvas><div class="cinfo n" id="lcInfo"></div></div>
   </div>
 
   <div class="g3">
@@ -238,6 +253,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .pnlprev{font-size:14px;margin-top:10px;padding:10px;border-radius:10px;background:var(--p2);text-align:center}
 </style>
 <section id="v-journal" hidden>
+  <div class="card"><div class="hd"><div><h2>Day charts</h2><small id="dayNote"></small></div></div><div id="dayList"></div></div>
   <div class="card" id="btCard"><div class="hd"><div><h2>Backtest · 12 months</h2><small id="btSub">Run the backtest strategy once on Dhan Cloud</small></div><b class="n" id="btTot" style="white-space:nowrap"></b></div><div id="bt"></div></div>
   <div class="card">
     <div class="hd"><div><h2>Equity curve</h2><small id="eqSub"></small></div><b class="n" id="eqTotal">₹0</b></div>
@@ -281,6 +297,12 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
   <a href="#journal" data-v="journal"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Journal</a>
 </div></nav>
 
+<section class="dayv" id="dayView" hidden>
+  <div class="top"><div><h2 style="margin:0" id="dvTitle"></h2><small class="mute">Pinch to zoom · drag to scroll · tap a candle</small></div><button class="mini" id="dvClose" style="min-height:40px;padding:0 14px">Close</button></div>
+  <div class="seg sm" id="tfDay" role="group" aria-label="Timeframe"></div>
+  <div class="cbox"><canvas id="dc" role="img" aria-label="Day chart with your trades"></canvas><div class="cinfo n" id="dcInfo"></div></div>
+  <div class="card" style="margin-top:10px"><div class="hd"><h2>Trades</h2><small>● blue = buy · ● green/red = sell</small></div><div id="dvTrades"></div></div>
+</section>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -336,7 +358,9 @@ function onSnap(msg){
   if(o.kind === 'news'){ ls.set('news', o); renderNews(); return; }
   if(o.kind === 'backtest'){ ls.set('backtest', o); renderBacktest(); return; }
   if(o.kind === 'trades'){ const a = ls.get('auto', {}); a[o.date] = o.rows || []; const keys = Object.keys(a).sort(); while(keys.length > 90) delete a[keys.shift()];
-    ls.set('auto', a); renderJournal(); return; }
+    ls.set('auto', a); renderJournal(); if(S) drawSpark(); return; }
+  addCandles(o);
+  if(S && o.t && S.t && o.t < S.t){ return; }          // older update replayed from history: candles kept, view unchanged
   S = o; S._recv = msg.time; ls.set('lastSnap', S); renderLive();
 }
 function onAlert(msg){
@@ -378,7 +402,7 @@ function arc(p, r = 58, cx = 70, cy = 78){
   return {bg:`M${x0} ${y0} A${r} ${r} 0 0 1 ${xe} ${ye}`, fg: p > 0 ? `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}` : ''};
 }
 const spark = $('spark');
-function drawSpark(){
+function drawSparkOld(){
   const W = spark.clientWidth || 340, H = 170, P = 6; spark.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const c = S?.closes || []; if(c.length < 2){ spark.innerHTML = `<text x="${W/2}" y="${H/2}" fill="#7d889b" font-size="13" text-anchor="middle" font-family="Inter Tight">Chart appears once the engine sends data</text>`; return; }
   const lo = Math.min(...c, S.prev ?? Infinity), hi = Math.max(...c, S.prev ?? -Infinity), span = hi - lo || 1;
@@ -582,10 +606,191 @@ function renderJournal(){
 }
 const eqObs = new ResizeObserver(renderJournal); eqObs.observe(eq);
 
+
+// ---------- candlestick charts (own canvas chart: pinch = zoom, drag = scroll, tap = OHLC)
+const OPEN_MIN = 555;                                   // 09:15
+const mins = hm => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
+const hmOf = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const emaArr = (vals, n) => { const k = 2 / (n + 1); let e = null; return vals.map(v => e = e == null ? v : v * k + e * (1 - k)); };
+function resample(rows, tf){
+  if(tf === 1) return rows.map(r => ({t:r[0], o:r[1], h:r[2], l:r[3], c:r[4], e9:r[5], e21:r[6]}));
+  const out = []; let cur = null;
+  for(const r of rows){ const k = Math.floor((mins(r[0]) - OPEN_MIN) / tf);
+    if(!cur || cur.k !== k){ cur = {k, t:hmOf(OPEN_MIN + k * tf), o:r[1], h:r[2], l:r[3], c:r[4]}; out.push(cur); }
+    else { cur.h = Math.max(cur.h, r[2]); cur.l = Math.min(cur.l, r[3]); cur.c = r[4]; } }
+  const c = out.map(x => x.c), a = emaArr(c, 9), b = emaArr(c, 21); out.forEach((x, i) => { x.e9 = a[i]; x.e21 = b[i]; });
+  return out;
+}
+const bucketOf = (hm, tf) => tf === 1 ? hm : hmOf(OPEN_MIN + Math.floor((mins(hm) - OPEN_MIN) / tf) * tf);
+
+class CChart {
+  constructor(canvas, info){
+    this.cv = canvas; this.info = info; this.rows = []; this.marks = []; this.lines = []; this.hl = []; this.s = 0; this.n = 0; this.cross = -1;
+    this.pts = new Map(); this.moved = false;
+    canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); this.pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); this.moved = false;
+      if(this.pts.size === 2){ const [p, q] = [...this.pts.values()]; this.pinch = {d:Math.hypot(p.x - q.x, p.y - q.y), n:this.n, s:this.s}; } });
+    canvas.addEventListener('pointermove', e => { const old = this.pts.get(e.pointerId); if(!old) return; const now = {x:e.clientX, y:e.clientY};
+      if(this.pts.size === 1){ const dx = now.x - old.x; if(Math.abs(dx) < 2 && !this.moved) return; this.moved = true;
+        this.acc = (this.acc || 0) - dx / this.bw; const step = Math.trunc(this.acc); if(step){ this.acc -= step; this.pan(step); } this.pts.set(e.pointerId, now); }
+      else { this.pts.set(e.pointerId, now); this.moved = true; const [p, q] = [...this.pts.values()], d = Math.hypot(p.x - q.x, p.y - q.y);
+        if(this.pinch && d > 10){ const n = Math.round(this.pinch.n * this.pinch.d / d); this.zoomTo(n, this.pinch.s + this.pinch.n); } } });
+    const up = e => { const tap = this.pts.size === 1 && !this.moved; this.pts.delete(e.pointerId); if(this.pts.size < 2) this.pinch = null;
+      if(tap){ const r = this.cv.getBoundingClientRect(), i = this.s + Math.floor((e.clientX - r.left) / this.bw); this.cross = (i === this.cross || i >= this.s + this.n) ? -1 : i; this.draw(); } };
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('wheel', e => { e.preventDefault(); this.zoomTo(Math.round(this.n * (e.deltaY > 0 ? 1.15 : 0.87)), this.s + this.n); }, {passive:false});
+    canvas.addEventListener('dblclick', () => { this.fit(); this.draw(); });
+    new ResizeObserver(() => this.draw()).observe(canvas);
+  }
+  set(d){ const keepEnd = this.rows.length && this.s + this.n >= this.rows.length;
+    this.rows = d.rows || []; this.tf = d.tf || 1; this.marks = d.marks || []; this.lines = d.lines || []; this.hl = d.hl || []; this.cross = -1;
+    if(d.fit || !this.n || keepEnd) this.fit(d.show); this.draw(); }
+  fit(show){ const L = this.rows.length; this.n = Math.max(10, Math.min(L || 10, show || 90)); this.s = Math.max(0, L - this.n); }
+  pan(k){ const L = this.rows.length; this.s = Math.max(0, Math.min(Math.max(0, L - 5), this.s + k)); this.draw(); }
+  zoomTo(n, end){ const L = this.rows.length; n = Math.max(10, Math.min(Math.max(L, 10), n)); this.n = n; this.s = Math.max(0, Math.min(L - Math.min(n, L), end - n)); this.draw(); }
+  draw(){
+    const cv = this.cv, dpr = devicePixelRatio || 1, W = cv.clientWidth || 340, H = cv.clientHeight || 260;
+    if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const AX = 58, x1 = W - AX, y0 = 10, y1 = H - 20; g.font = '10px "JetBrains Mono", monospace';
+    if(!this.rows.length){ g.fillStyle = '#7d889b'; g.font = '13px "Inter Tight", sans-serif'; g.textAlign = 'center'; g.fillText(this.empty || 'Chart appears once the engine sends data', W / 2, H / 2); if(this.info) this.info.textContent = ''; return; }
+    const vis = this.rows.slice(this.s, this.s + this.n); this.bw = x1 / this.n;
+    let lo = Infinity, hi = -Infinity; for(const r of vis){ lo = Math.min(lo, r.l); hi = Math.max(hi, r.h); }
+    for(const h of this.hl) if(h.p > lo - (hi - lo) * .6 && h.p < hi + (hi - lo) * .6){ lo = Math.min(lo, h.p); hi = Math.max(hi, h.p); }
+    const pad = (hi - lo) * .08 || 5; lo -= pad; hi += pad;
+    const Y = v => y0 + (hi - v) * (y1 - y0) / (hi - lo), X = i => (i - this.s + .5) * this.bw;
+    // grid + price labels
+    const stepP = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => (hi - lo) / s <= 6) || 1000;
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    for(let p = Math.ceil(lo / stepP) * stepP; p <= hi; p += stepP){ const y = Math.round(Y(p)) + .5;
+      g.strokeStyle = '#161d28'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(x1, y); g.stroke();
+      g.fillStyle = '#4a5466'; g.fillText(p.toLocaleString('en-IN'), x1 + 6, y); }
+    // time labels
+    const tfm = this.tf || 1, stepT = [1, 2, 5, 10, 15, 30, 60, 120, 240].find(m => m % tfm === 0 && (m / tfm) * this.bw >= 52) || 240;
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#4a5466';
+    for(let i = this.s; i < this.s + this.n && i < this.rows.length; i++) if(mins(this.rows[i].t) % stepT === 0) g.fillText(this.rows[i].t, Math.min(Math.max(X(i), 16), x1 - 16), H - 5);
+    g.save(); g.beginPath(); g.rect(0, 0, x1, H); g.clip();
+    // horizontal reference lines
+    for(const h of this.hl){ const y = Math.round(Y(h.p)) + .5; if(y < y0 - 2 || y > y1 + 2) continue; g.setLineDash(h.dash || [4, 4]); g.strokeStyle = h.c; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(x1, y); g.stroke(); g.setLineDash([]);
+      if(h.t){ const tw = g.measureText(h.t).width + 6; g.fillStyle = 'rgba(7,9,13,.82)'; g.fillRect(2, y - 13, tw, 12); g.fillStyle = h.c; g.textAlign = 'left'; g.fillText(h.t, 5, y - 4); } }
+    // candles
+    const bw = Math.max(1, this.bw * .66);
+    vis.forEach((r, k) => { const i = this.s + k, x = X(i), up = r.c >= r.o, col = up ? '#2ebd85' : '#f6465d';
+      g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + .5, Y(r.h)); g.lineTo(Math.round(x) + .5, Y(r.l)); g.stroke();
+      const top = Y(Math.max(r.o, r.c)), ht = Math.max(1, Math.abs(Y(r.o) - Y(r.c))); g.fillStyle = col; g.fillRect(x - bw / 2, top, bw, ht); });
+    // EMAs
+    for(const [key, col] of [['e9', '#f0b90b'], ['e21', '#a78bfa']]){ g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); let st = false;
+      vis.forEach((r, k) => { if(r[key] == null) return; const x = X(this.s + k), y = Y(r[key]); st ? g.lineTo(x, y) : g.moveTo(x, y); st = true; }); g.stroke(); }
+    // trade connectors
+    for(const ln of this.lines){ if(ln.i1 == null) continue; const xa = X(ln.i1), xb = X(ln.i2 ?? this.rows.length - 1);
+      g.setLineDash([5, 4]); g.strokeStyle = ln.c; g.lineWidth = 1.6; g.beginPath(); g.moveTo(xa, Y(ln.p1)); g.lineTo(xb, Y(ln.p2)); g.stroke(); g.setLineDash([]); }
+    // markers
+    g.font = '600 10px "Inter Tight", sans-serif';
+    for(const m of this.marks){ if(m.i == null || m.i < this.s || m.i >= this.s + this.n) continue; const r = this.rows[m.i], x = X(m.i), below = m.pos !== 'above';
+      const off = (m.lane || 0) * 26, y = below ? Y(r.l) + 6 + off : Y(r.h) - 6 - off, s = 6;
+      g.fillStyle = m.c; g.beginPath();
+      if(m.shape === 'dot'){ g.arc(x, y + (below ? 4 : -4), 4, 0, 7); }
+      else if(below){ g.moveTo(x, y); g.lineTo(x - s, y + 9); g.lineTo(x + s, y + 9); } else { g.moveTo(x, y); g.lineTo(x - s, y - 9); g.lineTo(x + s, y - 9); }
+      g.fill(); if(m.text){ const tx = Math.min(Math.max(x, 34), x1 - 34), ty = below ? y + 21 : y - 13, tw = g.measureText(m.text).width + 8;
+        g.fillStyle = 'rgba(7,9,13,.82)'; g.beginPath(); (g.roundRect ? g.roundRect(tx - tw / 2, ty - 10, tw, 14, 4) : g.rect(tx - tw / 2, ty - 10, tw, 14)); g.fill();
+        g.fillStyle = m.c; g.textAlign = 'center'; g.fillText(m.text, tx, ty); } }
+    g.restore();
+    // last price tag
+    const last = this.rows[this.rows.length - 1], yl = Y(last.c);
+    if(yl > y0 && yl < y1){ const col = last.c >= last.o ? '#2ebd85' : '#f6465d'; g.fillStyle = col; g.fillRect(x1 + 1, yl - 8, AX - 2, 16);
+      g.fillStyle = '#07090d'; g.font = '600 10px "JetBrains Mono", monospace'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(last.c.toFixed(2), x1 + 5, yl); }
+    // crosshair
+    const ci = this.cross >= 0 && this.cross < this.rows.length ? this.cross : -1, r = this.rows[ci >= 0 ? ci : this.rows.length - 1];
+    if(ci >= 0){ g.strokeStyle = 'rgba(231,236,243,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(Math.round(X(ci)) + .5, y0); g.lineTo(Math.round(X(ci)) + .5, y1); g.stroke(); g.setLineDash([]); }
+    if(this.info){ const chg = r.c - r.o;
+      this.info.innerHTML = `<span>${esc(r.t)}</span> O <b>${n2(r.o)}</b> H <b>${n2(r.h)}</b> L <b>${n2(r.l)}</b> C <b class="${cls(chg)}">${n2(r.c)}</b>` +
+        `<br><i style="color:#f0b90b">EMA9 ${n2(r.e9)}</i> <i style="color:#a78bfa">EMA21 ${n2(r.e21)}</i>` +
+        (ci >= 0 ? (this.marks.filter(m => m.i === ci && m.note).map(m => `<br><span style="color:${m.c}">${esc(m.note)}</span>`).join('')) : ''); }
+  }
+}
+
+// one chart's data: candles + signals + your trades
+function chartData(rows, tf, sigs, trs, prev){
+  const bars = resample(rows, tf), idx = new Map(bars.map((b, i) => [b.t, i])), at = hm => idx.get(bucketOf(hm, tf));
+  const marks = [], lines = [], lane = new Map(), bump = (i, pos) => { const k = i + pos; const v = lane.get(k) || 0; lane.set(k, v + 1); return v; };
+  for(const s of sigs || []){ const i = at(s.tm); if(i == null) continue; const ce = s.side === 'CE', tag = /Trade 2/.test(s.set) ? 'T2' : 'T1';
+    marks.push({i, pos:ce ? 'below' : 'above', c:ce ? '#2ebd85' : '#f6465d', text:`${tag} ${s.side}`, lane:bump(i, ce ? 'b' : 'a'),
+      note:`Signal ${tag} BUY ${s.side} · Nifty ${n2(s.e)} · SL ${n2(s.sl)} · T ${n2(s.tg)}${s.r ? ' · ' + s.r : ''}`}); }
+  for(const t of trs || []){ const i1 = at(t.t1 || ''), i2 = t.t2 ? at(t.t2) : null; if(i1 == null) continue;
+    const name = `${t.k ? Math.round(t.k) : ''} ${t.opt || ''}`.trim() || t.sym || '', pc = t.open ? '#5b8cff' : (t.pnl || 0) >= 0 ? '#2ebd85' : '#f6465d';
+    marks.push({i:i1, pos:'below', c:'#5b8cff', shape:'dot', text:`B ${name}`, lane:bump(i1, 'b'), note:`Bought ${name} ×${t.q} @ ₹${n2(t.b)} (${t.t1})`});
+    if(i2 != null) marks.push({i:i2, pos:'above', c:pc, shape:'dot', text:`S ${srs(t.pnl)}`, lane:bump(i2, 'a'), note:`Sold ${name} @ ₹${n2(t.s)} (${t.t2}) · P&L ${srs(t.pnl)}`});
+    lines.push({i1, i2, p1:bars[i1].c, p2:bars[i2 ?? bars.length - 1].c, c:pc}); }
+  const hl = prev ? [{p:prev, c:'#4a5466', t:`prev ${n2(prev)}`}] : [];
+  return {rows:bars, marks, lines, hl, tf};
+}
+
+// live candles from engine updates: {date: {HH:MM: [o,h,l,c,e9,e21]}}
+let CANDLES = ls.get('c1', {});
+function addCandles(o){
+  if(!o.c1 || !o.candle) return; const d = o.candle.slice(0, 10), day = CANDLES[d] || (CANDLES[d] = {});
+  for(const r of o.c1) day[r[0]] = r.slice(1);
+  const keys = Object.keys(CANDLES).sort(); while(keys.length > 7) delete CANDLES[keys.shift()];
+  ls.set('c1', CANDLES);
+}
+const dayRows = d => Object.entries(CANDLES[d] || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([t, v]) => [t, ...v]);
+const TFS = [1, 3, 5, 15, 30, 60];
+const tfSeg = (el, cur, on) => { el.innerHTML = TFS.map(t => `<button data-tf="${t}" class="${t === cur ? 'on' : ''}">${t < 60 ? t + 'm' : '1h'}</button>`).join('');
+  el.onclick = e => { const t = +e.target.closest('button')?.dataset.tf; if(!t) return; el.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.tf === t)); on(t); }; };
+
+let liveTf = ls.get('liveTf', 1), LC = null;
+function drawSpark(){
+  if(!LC){ LC = new CChart($('lc'), $('lcInfo')); tfSeg($('tfLive'), liveTf, t => { liveTf = t; ls.set('liveTf', t); drawSpark(); LC.fit(t === 1 ? 90 : 120); LC.draw(); }); }
+  const d = S?.candle?.slice(0, 10) || '', rows = dayRows(d), trs = (ls.get('auto', {})[d]) || [];
+  LC.set({...chartData(rows, liveTf, S?.signals, trs, S?.prev), show:liveTf === 1 ? 90 : 120});
+}
+
+// ---------- day history (private GitHub repo, read-only token on this phone)
+const GH = () => CONF?.gh?.repo && CONF?.gh?.token ? CONF.gh : null;
+async function ghGet(path){
+  const g = GH(); if(!g) throw new Error('not set');
+  const r = await fetch(`https://api.github.com/repos/${g.repo}/contents/${path}?t=${Date.now()}`, {headers:{Authorization:'Bearer ' + g.token, Accept:'application/vnd.github.raw+json'}, cache:'no-store'});
+  if(r.status === 404) return null; if(!r.ok) throw new Error('GitHub HTTP ' + r.status); return r.json();
+}
+let DAYIDX = ls.get('dayIdx', {}), dayTf = 1, DC = null, DAYCACHE = {};
+async function renderDays(){
+  const box = $('dayList'); if(!box) return;
+  if(GH()){ try{ const j = await ghGet('index.json'); if(j?.days){ DAYIDX = j.days; ls.set('dayIdx', DAYIDX); } $('dayNote').textContent = 'From your private GitHub repo'; }
+    catch(e){ $('dayNote').textContent = 'Could not reach GitHub (' + e.message + ')'; } }
+  else $('dayNote').textContent = 'Last 7 days on this phone · add GitHub in ⚙︎ to keep all days';
+  const auto = ls.get('auto', {}), dates = new Set([...Object.keys(DAYIDX), ...Object.keys(CANDLES)]);
+  const list = [...dates].sort().reverse().slice(0, 60);
+  box.innerHTML = list.length ? list.map(d => { const ix = DAYIDX[d], tr = auto[d] || [], pnl = ix ? ix.pnl : tr.filter(t => !t.open).reduce((s, t) => s + (t.pnl || 0), 0), n = ix ? ix.n : tr.length;
+    return `<button class="dayrow" data-day="${esc(d)}"><span><b>${esc(new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}))}</b><small>${n} trade${n === 1 ? '' : 's'}${ix?.sig ? ' · ' + ix.sig + ' signal' + (ix.sig === 1 ? '' : 's') : ''}</small></span><b class="n ${cls(pnl)}">${n ? srs(pnl) : '–'}</b></button>`; }).join('')
+    : '<div class="empty">Charts of your trading days appear here after the engine runs.</div>';
+}
+async function openDay(d){
+  $('dayView').hidden = false; document.body.style.overflow = 'hidden';
+  $('dvTitle').textContent = new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  if(!DC){ DC = new CChart($('dc'), $('dcInfo')); tfSeg($('tfDay'), dayTf, t => { dayTf = t; showDay(); }); }
+  DC.empty = 'Loading…'; DC.set({rows:[]});
+  let rec = DAYCACHE[d];
+  if(!rec && GH()){ try{ rec = await ghGet(`days/${d}.json`); if(rec) DAYCACHE[d] = rec; }catch(e){ rec = null; } }
+  if(!rec && CANDLES[d]) rec = {date:d, candles:dayRows(d), trades:(ls.get('auto', {})[d]) || [], signals:(S?.candle?.startsWith(d) ? S.signals : []) || []};
+  if(rec && (!rec.trades || !rec.trades.length)) rec.trades = (ls.get('auto', {})[d]) || [];
+  DC.empty = rec ? 'No candles saved for this day' : 'No chart saved for this day'; showDay.rec = rec; showDay();
+}
+function showDay(){
+  const rec = showDay.rec; if(!rec){ DC.set({rows:[], fit:true}); $('dvTrades').innerHTML = ''; return; }
+  DC.set({...chartData(rec.candles || [], dayTf, rec.signals, rec.trades), fit:true, show:9999});
+  const trs = rec.trades || [], sg = rec.signals || [];
+  $('dvTrades').innerHTML = (trs.length ? trs.map(t => `<div class="tr"><i style="background:${t.open ? 'var(--acc)' : (t.pnl || 0) >= 0 ? 'var(--up)' : 'var(--down)'}"></i><div><b>${esc(t.k ? Math.round(t.k) : t.sym)} ${esc(t.opt || '')}</b>
+      <small class="n">${esc(t.t1)}${t.t2 ? ' → ' + esc(t.t2) : ''} · ${t.q} qty · ₹${n2(t.b)} → ${t.open ? 'open' : '₹' + n2(t.s)}</small></div><div class="p n ${cls(t.pnl)}">${t.open ? 'OPEN' : srs(t.pnl)}</div></div>`).join('') : '<div class="empty">No trades this day.</div>')
+    + (sg.length ? `<div class="mute" style="font-size:12px;margin-top:10px">Engine signals: ${sg.map(s => `${esc(s.tm)} ${/Trade 2/.test(s.set) ? 'T2' : 'T1'} ${esc(s.side)}${s.r ? ' (' + esc(s.r) + ')' : ''}`).join(' · ')}</div>` : '');
+}
+$('dayList')?.addEventListener('click', e => { const d = e.target.closest('[data-day]')?.dataset.day; if(d) openDay(d); });
+$('dvClose').onclick = () => { $('dayView').hidden = true; document.body.style.overflow = ''; };
+
 // ---------- setup + routing
 $('saveTopic').onclick = () => { const t = $('tpc').value.trim(); if(!/^[A-Za-z0-9_-]{6,64}$/.test(t)){ $('tpc').focus(); return; }
-  CONF = {topic:t, server:($('srv').value.trim() || 'https://ntfy.sh')}; ls.set('conf', CONF); location.hash = '#live'; route(); connect(); };
-$('gear').onclick = () => { $('tpc').value = CONF?.topic || ''; $('srv').value = CONF?.server || 'https://ntfy.sh'; $('setup').hidden = false; ['live','markets','size','journal'].forEach(v => $('v-' + v).hidden = true); };
+  const gr = $('ghRepo').value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''), gt = $('ghTok').value.trim();
+  CONF = {topic:t, server:($('srv').value.trim() || 'https://ntfy.sh'), gh:(gr && gt) ? {repo:gr, token:gt} : (CONF?.gh || null)}; ls.set('conf', CONF); location.hash = '#live'; route(); connect(); };
+$('gear').onclick = () => { $('tpc').value = CONF?.topic || ''; $('srv').value = CONF?.server || 'https://ntfy.sh'; $('ghRepo').value = CONF?.gh?.repo || ''; $('ghTok').value = ''; $('setup').hidden = false; ['live','markets','size','journal'].forEach(v => $('v-' + v).hidden = true); };
 const VIEWS = ['live','markets','size','journal'];
 function route(){
   if(!CONF?.topic){ $('setup').hidden = false; VIEWS.forEach(v => $('v-' + v).hidden = true); return; }
@@ -595,7 +800,7 @@ function route(){
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
   if(ok === 'markets') loadMarketWidgets();
   if(ok === 'live') drawSpark();
-  if(ok === 'journal') renderJournal();
+  if(ok === 'journal'){ renderJournal(); renderDays(); }
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 
