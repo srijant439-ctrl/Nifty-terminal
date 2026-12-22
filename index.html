@@ -119,13 +119,25 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .tvlist button.on{background:rgba(41,98,255,.14);border-radius:8px}
 .tvind[hidden]{display:none !important}.tvind{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:6px;background:#0f131a;border:1px solid #1f2836;border-radius:10px;padding:6px 10px}
 .tvind label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:13px;color:var(--ink)}.tvind input{width:20px;height:20px;accent-color:#2962ff}
-.tvfull .tvwrap canvas{height:calc(100dvh - 250px);min-height:300px;touch-action:none}
-@media (orientation:landscape) and (max-height:520px){
-  .dayv{padding:4px 8px 20px}.dayv .top{position:absolute;right:10px;top:4px;margin:0;z-index:3}.dayv .top > div{display:none}
-  .dayv .top button{min-height:36px !important}
-  .tvfull{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px;margin-top:0;padding-right:84px}
-  .tvfull .tvtools{margin-top:0}.tvfull .tvwrap,.tvfull .tvind{grid-column:1/-1}.tvfull .tvwrap{margin-right:-84px;margin-top:0}
-  .tvfull .tvwrap canvas{height:calc(100dvh - 58px);min-height:200px}
+
+.tvbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.tvfull-btn{border:1px solid #1f2836;background:#0f131a;color:#d1d4dc;border-radius:10px;width:46px;display:flex;align-items:center;justify-content:center}
+.tvfull-btn svg,.tvF svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dayv{padding:0;background:#0f131a}
+.tvF{margin:0;height:100dvh;display:flex;flex-direction:column;background:#0f131a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tvf-top{display:flex;align-items:center;gap:4px;height:48px;padding:0 6px;border-bottom:1px solid #2a2e39;flex:0 0 auto}
+.tvf-top button{border:0;background:transparent;color:#d1d4dc;min-width:42px;height:40px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:3px;font:600 14px "Inter Tight",sans-serif}
+.tvf-top button.on{background:rgba(41,98,255,.22);color:#5b8cff}.tvf-top button b{font-style:italic;font-family:Georgia,serif;font-size:16px}
+.tvf-top .cnt{font-size:12px}
+.tvf-t{flex:1;min-width:0;font-size:15px;color:#e7ecf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+.tvf-tf{height:36px;background:#1e222d;color:#e7ecf3;border:1px solid #2a2e39;border-radius:8px;padding:0 8px;font:600 14px "Inter Tight",sans-serif;width:auto;min-height:0}
+.tvf-body{flex:1;min-height:0;display:flex}
+.tvf-side{flex:0 0 46px;flex-direction:column;overflow-y:auto;margin:0;border:0;border-right:1px solid #2a2e39;border-radius:0;padding:4px 3px;gap:4px;background:#0f131a}
+.tvf-side .sep{width:auto;height:1px;margin:2px 6px}
+.tvF .tvwrap{flex:1;min-width:0;margin:0}.tvF .tvwrap canvas{height:100% !important;border-radius:0;touch-action:none}
+.tvF .tvind{position:absolute;right:8px;top:calc(env(safe-area-inset-top) + 52px);z-index:5;width:min(360px, calc(100vw - 16px));box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.tvsheet{position:absolute;left:0;right:0;bottom:0;max-height:48dvh;overflow:auto;z-index:5;background:#131722;border-top:1px solid #2a2e39;border-radius:14px 14px 0 0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));margin:0;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+.tvsheet[hidden]{display:none}
 }
 .meter{height:8px;border-radius:4px;background:var(--p2);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;border-radius:4px}
 .st{background:var(--p2);border-radius:12px;padding:10px}.st span{display:block;font-size:11px;color:var(--mute);font-weight:600}.st b{font-size:18px}
@@ -323,11 +335,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
   <a href="#journal" data-v="journal"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Journal</a>
 </div></nav>
 
-<section class="dayv" id="dayView" hidden>
-  <div class="top"><div><h2 style="margin:0" id="dvTitle"></h2><small class="mute">Pinch = zoom · drag = scroll · hold = crosshair</small></div><button class="mini" id="dvClose" style="min-height:40px;padding:0 14px">Close</button></div>
-  <div class="tvc tvfull" id="dcHost"></div>
-  <div class="card" style="margin-top:10px"><div class="hd"><h2>Engine signals</h2></div><div id="dvTrades"></div></div>
-</section>
+<section class="dayv" id="dayView" hidden><div class="tvc" id="dcHost"></div><div id="dvTrades" hidden></div></section>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -676,7 +684,8 @@ let IND = Object.assign({ema:1, st:0, cpr:1, pdhl:0, prev:1, rsi:0, adx:0, sig:1
 let DRAW = ls.get('drw', {});
 const saveDraw = () => { const k = Object.keys(DRAW).sort(); while(k.length > 40) delete DRAW[k.shift()]; ls.set('drw', DRAW); };
 const CHARTS = [];
-const IC = {trend:'<svg viewBox="0 0 24 24"><path d="M6 18L18 6"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>',
+const IC = {close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>', trend:'<svg viewBox="0 0 24 24"><path d="M6 18L18 6"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>',
   h:'<svg viewBox="0 0 24 24"><path d="M3 12h7M14 12h7"/><circle cx="12" cy="12" r="2"/></svg>',
   box:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/></svg>',
   mag:'<svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/><path d="M6 8h4M14 8h4"/></svg>',
@@ -689,26 +698,37 @@ class TVChart {
   constructor(host, key, opts = {}){
     this.key = key; this.opts = opts; this.tf = ls.get('tf_' + key, 1); this.s = 0; this.n = 0; this.d = {}; this.bars = [];
     this.tool = null; this.pend = null; this.cross = null; this.pts = new Map(); this.magnet = true;
-    host.innerHTML = `<div class="tvbar"><div class="tfs">${TFS.map(t => `<button data-tf="${t}">${t < 60 ? t + 'm' : '1h'}</button>`).join('')}</div></div>
-      <div class="tvtools"><button data-act="ind" aria-label="Indicators"><b>ƒx</b> Indicators</button><span class="sep"></span>
-        <button data-tool="trend" aria-label="Trend line">${IC.trend}</button><button data-tool="h" aria-label="Horizontal line">${IC.h}</button><button data-tool="box" aria-label="Rectangle">${IC.box}</button>
-        <span class="sep"></span><button data-act="mag" aria-label="Magnet: snap to candles">${IC.mag}</button><button data-act="undo" aria-label="Undo drawing">${IC.undo}</button><button data-act="clear" aria-label="Delete drawings">${IC.del}</button>
-        ${opts.full ? `<span class="sep"></span><button data-act="full" aria-label="Full screen">${IC.full}</button>` : ''}</div>
-      <div class="tvind" hidden>${IND_DEF.map(([k, t]) => `<label><input type="checkbox" data-ind="${k}"> ${t}</label>`).join('')}</div>
-      <div class="tvwrap"><canvas role="img" aria-label="Nifty chart"></canvas><div class="tvleg n"></div><div class="tvhint" hidden></div></div>
-      <div class="tvlist"></div>`;
+    const tools = `<button data-tool="trend" aria-label="Trend line">${IC.trend}</button><button data-tool="h" aria-label="Horizontal line">${IC.h}</button><button data-tool="box" aria-label="Rectangle">${IC.box}</button>
+        <span class="sep"></span><button data-act="mag" aria-label="Magnet: snap to candles">${IC.mag}</button><button data-act="undo" aria-label="Undo drawing">${IC.undo}</button><button data-act="clear" aria-label="Delete drawings">${IC.del}</button>`;
+    const indBox = `<div class="tvind" hidden>${IND_DEF.map(([k, t]) => `<label><input type="checkbox" data-ind="${k}"> ${t}</label>`).join('')}</div>`;
+    const wrap = `<div class="tvwrap"><canvas role="img" aria-label="Nifty chart"></canvas><div class="tvleg n"></div><div class="tvhint" hidden></div></div>`;
+    if(opts.fullLayout){
+      host.classList.add('tvF');
+      host.innerHTML = `<div class="tvf-top"><button data-act="close" aria-label="Close full screen">${IC.close}</button><b class="tvf-t" data-title>NIFTY 50</b>
+          <select class="tvf-tf" aria-label="Timeframe">${TFS.map(t => `<option value="${t}">${t < 60 ? t + ' min' : '1 hour'}</option>`).join('')}</select>
+          <button data-act="ind" aria-label="Indicators"><b>ƒx</b></button><button data-act="list" aria-label="Show trades">${IC.list}<span class="cnt"></span></button></div>
+        <div class="tvf-body"><div class="tvf-side tvtools">${tools}</div>${wrap}</div>${indBox}<div class="tvlist tvsheet" hidden></div>`;
+      host.querySelector('.tvf-tf').onchange = e => { this.tf = +e.target.value; ls.set('tf_' + key, this.tf); this.build(true); this.ui(); };
+    } else {
+      host.innerHTML = `<div class="tvbar"><div class="tfs">${TFS.map(t => `<button data-tf="${t}">${t < 60 ? t + 'm' : '1h'}</button>`).join('')}</div>
+          ${opts.full ? `<button class="tvfull-btn" data-act="full" aria-label="Full screen chart">${IC.full}</button>` : ''}</div>
+        <div class="tvtools"><button data-act="ind" aria-label="Indicators"><b>ƒx</b> Indicators</button><span class="sep"></span>${tools}</div>
+        ${indBox}${wrap}<div class="tvlist"></div>`;
+    }
     this.list = host.querySelector('.tvlist'); this.sel = null;
     this.list.onclick = e => { const k = e.target.closest('[data-k]')?.dataset.k; if(k == null) return; this.select(+k, true); };
     this.cv = host.querySelector('canvas'); this.leg = host.querySelector('.tvleg'); this.hint = host.querySelector('.tvhint'); this.indBox = host.querySelector('.tvind'); this.host = host;
-    host.querySelector('.tfs').onclick = e => { const t = +e.target.closest('button')?.dataset.tf; if(!t) return; this.tf = t; ls.set('tf_' + key, t); this.build(true); };
-    host.querySelector('.tvtools').onclick = e => { const b = e.target.closest('button'); if(!b) return;
+    host.addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !host.contains(b) || b.closest('.tvlist')) return;
+      if(b.dataset.tf){ this.tf = +b.dataset.tf; ls.set('tf_' + key, this.tf); this.build(true); this.ui(); return; }
       if(b.dataset.tool){ this.tool = this.tool === b.dataset.tool ? null : b.dataset.tool; this.pend = null; this.cross = null; this.ui(); this.draw(); return; }
       const a = b.dataset.act, list = DRAW[this.d.date] || [];
       if(a === 'ind'){ this.indBox.hidden = !this.indBox.hidden; this.ui(); }
       if(a === 'mag'){ this.magnet = !this.magnet; this.ui(); }
       if(a === 'undo' && list.length){ list.pop(); saveDraw(); CHARTS.forEach(c => c.draw()); }
       if(a === 'clear' && list.length && confirm(`Delete all ${list.length} drawing(s) on this day?`)){ DRAW[this.d.date] = []; saveDraw(); CHARTS.forEach(c => c.draw()); }
-      if(a === 'full' && opts.onFull) opts.onFull(); };
+      if(a === 'full' && opts.onFull) opts.onFull();
+      if(a === 'close' && opts.onClose) opts.onClose();
+      if(a === 'list'){ this.list.hidden = !this.list.hidden; this.ui(); } });
     this.indBox.onchange = e => { const k = e.target.dataset.ind; if(!k) return; IND[k] = e.target.checked ? 1 : 0; ls.set('ind', IND); CHARTS.forEach(c => { c.ui(); c.build(); }); };
     this.bindPointer(); new ResizeObserver(() => this.draw()).observe(this.cv); CHARTS.push(this); this.ui();
   }
@@ -716,11 +736,14 @@ class TVChart {
     this.host.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === this.tool));
     this.host.querySelector('[data-act="mag"]').classList.toggle('on', this.magnet);
     this.host.querySelector('[data-act="ind"]').classList.toggle('on', !this.indBox.hidden);
+    const sel = this.host.querySelector('.tvf-tf'); if(sel) sel.value = String(this.tf);
+    const lb = this.host.querySelector('[data-act="list"]'); if(lb){ lb.classList.toggle('on', !this.list.hidden); const n = (this.d.trades || []).length; lb.querySelector('.cnt').textContent = n ? n : ''; lb.hidden = !n; }
     this.indBox.querySelectorAll('input').forEach(i => i.checked = !!IND[i.dataset.ind]);
     const msg = {trend:'Tap 2 points for the trend line', h:'Tap the price for a horizontal line', box:'Tap 2 corners for the box'}[this.tool];
     this.hint.hidden = !msg; this.hint.textContent = this.pend ? 'Now tap the second point' : msg || '';
     const panes = (IND.rsi ? 1 : 0) + (IND.adx ? 1 : 0); this.cv.style.setProperty('--panes', panes); }
-  set(d, refit){ const same = this.d.date === d.date; if(!same) this.sel = null; this.d = d; this.build(refit || !same); this.renderList(); }
+  set(d, refit){ const same = this.d.date === d.date; if(!same) this.sel = null; this.d = d; this.build(refit || !same); this.renderList(); this.ui(); }
+  title(t){ const el = this.host.querySelector('[data-title]'); if(el) el.textContent = t; }
   build(refit){
     const atEnd = this.bars.length && this.s + this.n >= this.bars.length;
     this.bars = resample(this.d.rows || [], this.tf); calcInd(this.bars);
@@ -851,7 +874,7 @@ class TVChart {
         g.fillStyle = pc === UPC ? 'rgba(8,153,129,.10)' : pc === DNC ? 'rgba(242,54,69,.10)' : 'rgba(41,98,255,.10)'; g.fillRect(Math.min(xa, xb) - this.bw / 2, y0, Math.abs(xb - xa) + this.bw, y1 - y0);
         g.strokeStyle = pc; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, yb); g.stroke(); g.setLineDash([]);
         const nm = `${sel.k ? Math.round(sel.k) : ''} ${sel.opt || ''}`.trim() || sel.sym || '', txt = `${nm} ×${sel.q}  ${sel.open ? 'OPEN' : srs(sel.pnl)}`;
-        g.font = '600 11px "Inter Tight", sans-serif'; const tw = g.measureText(txt).width + 14, tx = Math.min(Math.max((xa + xb) / 2 - tw / 2, 4), x1 - tw - 4), tTop = Math.min(ya, yb) - 34, ty = tTop >= y0 + 2 ? tTop : Math.min(y1 - 24, Math.max(ya, yb) + 16);
+        g.font = '600 11px "Inter Tight", sans-serif'; const tw = g.measureText(txt).width + 14, tx = Math.min(Math.max((xa + xb) / 2 - tw / 2, 4), x1 - tw - 4), ty = y0 + 4;
         g.fillStyle = pc; g.beginPath(); (g.roundRect ? g.roundRect(tx, ty, tw, 20, 5) : g.rect(tx, ty, tw, 20)); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, tx + 7, ty + 10); g.textBaseline = 'alphabetic'; } }
     for(const [i, ks] of buys){ if(!vis_(i)) continue; const xx = X(i), yy = Y(b[i].l) + 6 + off(slotB, i), on = sel && ks.includes(this.sel);
       tri(xx, yy, true, '#2962ff', on ? 6 : 4.5); if(on){ g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); }
@@ -942,10 +965,12 @@ async function renderDays(){
 }
 async function openDay(d, live){
   $('dayView').hidden = false; document.body.style.overflow = 'hidden';
-  $('dvTitle').textContent = new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  if(!DC) DC = new TVChart($('dcHost'), 'day', {show:tf => ({1:150, 3:125, 5:75})[tf] || 9999});
+  if(!DC) DC = new TVChart($('dcHost'), 'day', {fullLayout:true, show:tf => ({1:150, 3:125, 5:76})[tf] || 9999,
+    onClose:() => { $('dayView').hidden = true; showDay.live = false; document.body.style.overflow = ''; }});
+  DC.list.hidden = true; DC.ui();
   showDay.live = !!live;
-  if(live){ $('dvTitle').textContent = 'Today · live'; showDay.rec = todayRec(d); showDay(); return; }
+  DC.title(live ? 'NIFTY 50 · Today' : 'NIFTY 50 · ' + new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}));
+  if(live){ showDay.rec = todayRec(d); showDay(); return; }
   DC.empty = 'Loading…'; DC.set({date:d, rows:[]}, true);
   let rec = DAYCACHE[d];
   if(!rec && GH()){ try{ rec = await ghGet(`days/${d}.json`); if(rec) DAYCACHE[d] = rec; }catch(e){ rec = null; } }
@@ -954,16 +979,8 @@ async function openDay(d, live){
   if(rec && (!rec.trades || !rec.trades.length)) rec.trades = (ls.get('auto', {})[d]) || [];
   DC.empty = rec ? 'No candles saved for this day' : 'No chart saved for this day'; showDay.rec = rec || {date:d, rows:[]}; showDay();
 }
-function showDay(refresh){
-  const rec = showDay.rec; DC.set(rec, !refresh);
-  const trs = rec.trades || [], sg = rec.signals || [];
-  $('dvTrades').closest('.card').hidden = !sg.length;
-  $('dvTrades').innerHTML = (false ? trs.map(t => `<div class="tr"><i style="background:${t.open ? 'var(--acc)' : (t.pnl || 0) >= 0 ? 'var(--up)' : 'var(--down)'}"></i><div><b>${esc(t.k ? Math.round(t.k) : t.sym)} ${esc(t.opt || '')}</b>
-      <small class="n">${esc(t.t1)}${t.t2 ? ' → ' + esc(t.t2) : ''} · ${t.q} qty · ₹${n2(t.b)} → ${t.open ? 'open' : '₹' + n2(t.s)}</small></div><div class="p n ${cls(t.pnl)}">${t.open ? 'OPEN' : srs(t.pnl)}</div></div>`).join('') : '<div class="empty">No trades this day.</div>')
-    + (sg.length ? `<div class="mute" style="font-size:13px">${sg.map(x => `${esc(x.tm)} ${/Trade 2/.test(x.set) ? 'T2' : 'T1'} ${esc(x.side)}${x.r ? ' (' + esc(x.r) + ')' : ''}`).join(' · ')}</div>` : '');
-}
+function showDay(refresh){ DC.set(showDay.rec, !refresh); }
 $('dayList')?.addEventListener('click', e => { const d = e.target.closest('[data-day]')?.dataset.day; if(d) openDay(d); });
-$('dvClose').onclick = () => { $('dayView').hidden = true; showDay.live = false; document.body.style.overflow = ''; };
 
 // ---------- setup + routing
 $('saveTopic').onclick = () => { const t = $('tpc').value.trim(); if(!/^[A-Za-z0-9_-]{6,64}$/.test(t)){ $('tpc').focus(); return; }
