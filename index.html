@@ -437,7 +437,7 @@ function renderLive(){
   $('adxBar').style.width = Math.min(100, 2 * (S.adx || 0)) + '%'; $('adxBar').style.background = (S.adx || 0) >= 25 ? 'var(--up)' : 'var(--dim)';
   // risk
   const r = S.risk || {}, pnl = S.pnl?.total ?? 0, used = Math.min(100, r.used || 0), a = arc(used);
-  const ksOn = /ACTIV/i.test(r.ks || '') && !/DEACTIV/i.test(r.ks || ''), stop = r.lvl === 'BREACH' || r.lvl === 'LOCKED' || ksOn;
+  const ksOn = /^(ACTIVE|ACTIVATE|ACTIVATED|ON)$/i.test(String(r.ks || '').trim()), stop = r.lvl === 'BREACH' || r.lvl === 'LOCKED' || ksOn;
   const col = stop ? '#f6465d' : used >= 70 ? '#f0b90b' : '#2ebd85';
   $('gauge').innerHTML = `<path d="${a.bg}" stroke="#1f2836" stroke-width="11" fill="none" stroke-linecap="round"/>` + (a.fg ? `<path d="${a.fg}" stroke="${col}" stroke-width="11" fill="none" stroke-linecap="round"/>` : '');
   $('gPnl').textContent = srs(pnl); $('gPnl').className = 'n ' + cls(pnl); $('gUsed').textContent = Math.round(used) + '% of limit';
