@@ -104,15 +104,20 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .tvbar .tfs button,.tvtools button{border:0;background:transparent;color:#787b86;font:600 13px "Inter Tight",sans-serif;min-height:34px;border-radius:7px;padding:0 6px}
 .tvbar .tfs button.on{background:#2a2e39;color:#e7ecf3}
 .tvtools{display:flex;gap:2px;align-items:center;overflow-x:auto;margin-top:6px;background:#0f131a;border:1px solid #1f2836;border-radius:10px;padding:3px;scrollbar-width:none}
-.tvtools button{min-width:38px;font-size:15px;color:#b2b5be;flex:0 0 auto}.tvtools button b{font-style:italic;font-family:Georgia,serif}
+.tvtools button{min-width:40px;font-size:15px;color:#b2b5be;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}.tvtools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tvtools button b{font-style:italic;font-family:Georgia,serif}
 .tvtools button[data-act="ind"]{font-size:13px;padding:0 10px}.tvtools button.on{background:rgba(41,98,255,.22);color:#5b8cff}
 .tvtools .sep{width:1px;align-self:stretch;background:#1f2836;margin:4px 2px;flex:0 0 auto}
 .tvwrap{position:relative;margin-top:6px}
 .tvwrap canvas{display:block;width:100%;height:calc(330px + var(--panes, 0) * 70px);border-radius:10px;touch-action:pan-y}
-.tvleg{position:absolute;left:8px;top:5px;right:66px;font-size:10.5px;line-height:1.4;color:#b2b5be;pointer-events:none}.tvleg div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvleg .nt{white-space:normal;background:rgba(15,19,26,.9);border-radius:6px;padding:2px 5px;margin-top:2px;display:inline-block}
+.tvleg{position:absolute;left:8px;top:6px;right:62px;font-size:10px;letter-spacing:-.1px;line-height:1.45;color:#d1d4dc;pointer-events:none}.tvleg .k{color:#787b86;margin-right:3px}.tvleg span.up,.tvleg span.down{margin-right:6px}.tvleg div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvleg .nt{white-space:normal;background:rgba(15,19,26,.9);border-radius:6px;padding:2px 5px;margin-top:2px;display:inline-block}
 .tvleg b{color:#e7ecf3}.tvleg i{font-style:normal;margin-right:8px}
 .tvhint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:#2962ff;color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
-.tvind{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:6px;background:#0f131a;border:1px solid #1f2836;border-radius:10px;padding:6px 10px}
+.tvlist{margin-top:8px}.tvlist:empty{display:none}
+.tvlh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;padding:2px 2px 6px}
+.tvlist button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:40px;padding:0 8px;border:0;border-top:1px solid #1b2230;background:transparent;color:var(--ink);font:13px "Inter Tight",sans-serif;text-align:left}
+.tvlist button .n{font-size:12px;color:var(--mute)}.tvlist button b.n{font-size:13px}.tvlist button small{color:var(--mute)}
+.tvlist button.on{background:rgba(41,98,255,.14);border-radius:8px}
+.tvind[hidden]{display:none !important}.tvind{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:6px;background:#0f131a;border:1px solid #1f2836;border-radius:10px;padding:6px 10px}
 .tvind label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:13px;color:var(--ink)}.tvind input{width:20px;height:20px;accent-color:#2962ff}
 .tvfull .tvwrap canvas{height:calc(100dvh - 250px);min-height:300px;touch-action:none}
 @media (orientation:landscape) and (max-height:520px){
@@ -321,7 +326,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 <section class="dayv" id="dayView" hidden>
   <div class="top"><div><h2 style="margin:0" id="dvTitle"></h2><small class="mute">Pinch = zoom · drag = scroll · hold = crosshair</small></div><button class="mini" id="dvClose" style="min-height:40px;padding:0 14px">Close</button></div>
   <div class="tvc tvfull" id="dcHost"></div>
-  <div class="card" style="margin-top:10px"><div class="hd"><h2>Trades</h2><small>● blue = buy · ● green/red = sell</small></div><div id="dvTrades"></div></div>
+  <div class="card" style="margin-top:10px"><div class="hd"><h2>Engine signals</h2></div><div id="dvTrades"></div></div>
 </section>
 <script>
 {
@@ -671,6 +676,13 @@ let IND = Object.assign({ema:1, st:0, cpr:1, pdhl:0, prev:1, rsi:0, adx:0, sig:1
 let DRAW = ls.get('drw', {});
 const saveDraw = () => { const k = Object.keys(DRAW).sort(); while(k.length > 40) delete DRAW[k.shift()]; ls.set('drw', DRAW); };
 const CHARTS = [];
+const IC = {trend:'<svg viewBox="0 0 24 24"><path d="M6 18L18 6"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>',
+  h:'<svg viewBox="0 0 24 24"><path d="M3 12h7M14 12h7"/><circle cx="12" cy="12" r="2"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1.5"/></svg>',
+  mag:'<svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/><path d="M6 8h4M14 8h4"/></svg>',
+  undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+  full:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
 const TFS = [1, 3, 5, 15, 30, 60];
 
 class TVChart {
@@ -679,11 +691,14 @@ class TVChart {
     this.tool = null; this.pend = null; this.cross = null; this.pts = new Map(); this.magnet = true;
     host.innerHTML = `<div class="tvbar"><div class="tfs">${TFS.map(t => `<button data-tf="${t}">${t < 60 ? t + 'm' : '1h'}</button>`).join('')}</div></div>
       <div class="tvtools"><button data-act="ind" aria-label="Indicators"><b>ƒx</b> Indicators</button><span class="sep"></span>
-        <button data-tool="trend" aria-label="Trend line">╱</button><button data-tool="h" aria-label="Horizontal line">―</button><button data-tool="box" aria-label="Rectangle">▭</button>
-        <button data-act="mag" aria-label="Magnet">🧲</button><button data-act="undo" aria-label="Undo drawing">↶</button><button data-act="clear" aria-label="Delete drawings">🗑</button>
-        ${opts.full ? '<span class="sep"></span><button data-act="full" aria-label="Full screen">⤢</button>' : ''}</div>
+        <button data-tool="trend" aria-label="Trend line">${IC.trend}</button><button data-tool="h" aria-label="Horizontal line">${IC.h}</button><button data-tool="box" aria-label="Rectangle">${IC.box}</button>
+        <span class="sep"></span><button data-act="mag" aria-label="Magnet: snap to candles">${IC.mag}</button><button data-act="undo" aria-label="Undo drawing">${IC.undo}</button><button data-act="clear" aria-label="Delete drawings">${IC.del}</button>
+        ${opts.full ? `<span class="sep"></span><button data-act="full" aria-label="Full screen">${IC.full}</button>` : ''}</div>
+      <div class="tvind" hidden>${IND_DEF.map(([k, t]) => `<label><input type="checkbox" data-ind="${k}"> ${t}</label>`).join('')}</div>
       <div class="tvwrap"><canvas role="img" aria-label="Nifty chart"></canvas><div class="tvleg n"></div><div class="tvhint" hidden></div></div>
-      <div class="tvind" hidden>${IND_DEF.map(([k, t]) => `<label><input type="checkbox" data-ind="${k}"> ${t}</label>`).join('')}</div>`;
+      <div class="tvlist"></div>`;
+    this.list = host.querySelector('.tvlist'); this.sel = null;
+    this.list.onclick = e => { const k = e.target.closest('[data-k]')?.dataset.k; if(k == null) return; this.select(+k, true); };
     this.cv = host.querySelector('canvas'); this.leg = host.querySelector('.tvleg'); this.hint = host.querySelector('.tvhint'); this.indBox = host.querySelector('.tvind'); this.host = host;
     host.querySelector('.tfs').onclick = e => { const t = +e.target.closest('button')?.dataset.tf; if(!t) return; this.tf = t; ls.set('tf_' + key, t); this.build(true); };
     host.querySelector('.tvtools').onclick = e => { const b = e.target.closest('button'); if(!b) return;
@@ -705,7 +720,7 @@ class TVChart {
     const msg = {trend:'Tap 2 points for the trend line', h:'Tap the price for a horizontal line', box:'Tap 2 corners for the box'}[this.tool];
     this.hint.hidden = !msg; this.hint.textContent = this.pend ? 'Now tap the second point' : msg || '';
     const panes = (IND.rsi ? 1 : 0) + (IND.adx ? 1 : 0); this.cv.style.setProperty('--panes', panes); }
-  set(d, refit){ const same = this.d.date === d.date; this.d = d; this.build(refit || !same); }
+  set(d, refit){ const same = this.d.date === d.date; if(!same) this.sel = null; this.d = d; this.build(refit || !same); this.renderList(); }
   build(refit){
     const atEnd = this.bars.length && this.s + this.n >= this.bars.length;
     this.bars = resample(this.d.rows || [], this.tf); calcInd(this.bars);
@@ -749,7 +764,24 @@ class TVChart {
       else if(!this.pend) this.pend = pt;
       else { list.push({t:this.tool, a:this.pend, b:pt}); this.pend = null; this.tool = null; }
       saveDraw(); this.ui(); CHARTS.forEach(c => c.draw()); return; }
+    const hit = (this.hits || []).map(h => ({h, d:Math.hypot(h.x - p.x, h.y - p.y)})).filter(o => o.d < 24).sort((a, b) => a.d - b.d)[0];
+    if(hit){ const ks = hit.h.ks, i = ks.indexOf(this.sel); this.select(ks[(i + 1) % ks.length]); return; }
+    if(this.sel != null){ this.select(null); return; }
     this.cross = this.cross ? null : p; this.draw();
+  }
+  select(k, reveal){
+    this.sel = k; this.cross = null;
+    if(k != null && reveal){ const t = (this.d.trades || [])[k], i = t ? this.idx.get(hmOf(OPEN_MIN + Math.floor((mins(t.t1 || '') - OPEN_MIN) / this.tf) * this.tf)) : null;
+      if(i != null && (i < this.s || i >= this.s + this.n)){ this.s = Math.max(0, Math.min(this.bars.length - Math.min(this.n, this.bars.length), i - Math.floor(this.n / 3))); } }
+    this.renderList(); this.draw();
+  }
+  renderList(){
+    const trs = this.d.trades || [], box = this.list; if(!box) return;
+    if(!trs.length || !IND.trd){ box.innerHTML = ''; return; }
+    const tot = trs.filter(t => !t.open).reduce((a, t) => a + (t.pnl || 0), 0);
+    box.innerHTML = `<div class="tvlh"><span>Trades on chart · ${trs.length}</span><b class="n ${cls(tot)}">${srs(tot)}</b></div>` + trs.map((t, k) => {
+      const nm = `${t.k ? Math.round(t.k) : ''} ${t.opt || ''}`.trim() || t.sym || '';
+      return `<button data-k="${k}" class="${k === this.sel ? 'on' : ''}"><span class="n">${esc(t.t1 || '')}${t.t2 ? '–' + esc(t.t2) : ''}</span><span><b class="${t.opt === 'CE' ? 'up' : t.opt === 'PE' ? 'down' : ''}">${esc(nm)}</b> <small>×${t.q}</small></span><b class="n ${t.open ? '' : cls(t.pnl)}">${t.open ? 'OPEN' : srs(t.pnl)}</b></button>`; }).join('');
   }
   pan(k){ const L = this.bars.length; this.s = Math.max(0, Math.min(Math.max(0, L - 5), this.s + k)); this.draw(); }
   zoomTo(n, end){ const L = this.bars.length; n = Math.max(12, Math.min(Math.max(L, 12) + 20, n)); this.n = n; this.s = Math.max(0, Math.min(Math.max(0, L - 5), end - n)); this.draw(); }
@@ -759,7 +791,7 @@ class TVChart {
     if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0f131a'; g.fillRect(0, 0, W, H);
     const AX = 62, x1 = W - AX, TB = 20, panes = [IND.rsi && 'rsi', IND.adx && 'adx'].filter(Boolean), PH = 70;
-    const y0 = 38, y1 = H - TB - panes.length * PH;
+    const y0 = 48, y1 = H - TB - panes.length * PH;
     g.font = '10px "JetBrains Mono", monospace';
     const b = this.bars, d = this.d;
     if(!b.length){ g.fillStyle = '#7d889b'; g.font = '13px "Inter Tight", sans-serif'; g.textAlign = 'center'; g.fillText(this.empty || 'Chart appears once the engine sends data', W / 2, H / 2); this.leg.innerHTML = ''; return; }
@@ -800,21 +832,35 @@ class TVChart {
     if(IND.ema){ line('e9', '#f0b90b'); line('e21', '#2962ff'); }
     if(IND.st){ g.lineWidth = 1.6; for(let i = Math.max(s, 1); i < e; i++){ const a = b[i - 1], c = b[i]; if(a.st == null || c.st == null || a.sd !== c.sd) continue;
       g.strokeStyle = c.sd === 1 ? UPC : DNC; g.beginPath(); g.moveTo(X(i - 1), Y(a.st)); g.lineTo(X(i), Y(c.st)); g.stroke(); } }
-    // signals + trades
-    const at = hm => this.idx.get(hmOf(OPEN_MIN + Math.floor((mins(hm) - OPEN_MIN) / this.tf) * this.tf)), lane = new Map();
-    const mark = (i, pos, col, shape, text) => { if(i == null || i < s || i >= e) return; const k = i + pos, ln = lane.get(k) || 0; lane.set(k, ln + 1);
-      const r = b[i], x = X(i), below = pos === 'b', y = below ? Y(r.l) + 6 + ln * 26 : Y(r.h) - 6 - ln * 26; g.fillStyle = col; g.beginPath();
-      if(shape === 'dot') g.arc(x, y + (below ? 4 : -4), 4.5, 0, 7); else if(below){ g.moveTo(x, y); g.lineTo(x - 6, y + 9); g.lineTo(x + 6, y + 9); } else { g.moveTo(x, y); g.lineTo(x - 6, y - 9); g.lineTo(x + 6, y - 9); }
-      g.fill(); g.font = '600 10px "Inter Tight", sans-serif'; const tx = Math.min(Math.max(x, 34), x1 - 34), ty = below ? y + 21 : y - 13, tw = g.measureText(text).width + 8;
-      g.fillStyle = 'rgba(15,19,26,.85)'; g.fillRect(tx - tw / 2, ty - 10, tw, 14); g.fillStyle = col; g.textAlign = 'center'; g.fillText(text, tx, ty); };
-    this.notes = new Map(); const note = (i, t, c) => { if(i == null) return; (this.notes.get(i) || this.notes.set(i, []).get(i)).push([t, c]); };
-    if(IND.sig) for(const x of d.signals || []){ const i = at(x.tm), ce = x.side === 'CE', t = /Trade 2/.test(x.set) ? 'T2' : 'T1';
-      mark(i, ce ? 'b' : 'a', ce ? UPC : DNC, 'tri', `${t} ${x.side}`); note(i, `Signal ${t} BUY ${x.side} · SL ${n2(x.sl)} · T ${n2(x.tg)}${x.r ? ' · ' + x.r : ''}`, ce ? UPC : DNC); }
-    if(IND.trd) for(const t of d.trades || []){ const i1 = at(t.t1 || ''), i2 = t.t2 ? at(t.t2) : null; if(i1 == null) continue;
-      const nm = `${t.k ? Math.round(t.k) : ''} ${t.opt || ''}`.trim() || t.sym || '', pc = t.open ? '#5b8cff' : (t.pnl || 0) >= 0 ? UPC : DNC;
-      const xb = X(i2 ?? b.length - 1); g.setLineDash([5, 4]); g.strokeStyle = pc; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(i1), Y(b[i1].c)); g.lineTo(xb, Y(b[i2 ?? b.length - 1].c)); g.stroke(); g.setLineDash([]);
-      mark(i1, 'b', '#5b8cff', 'dot', `B ${nm}`); note(i1, `Bought ${nm} ×${t.q} @ ₹${n2(t.b)} (${t.t1})`, '#5b8cff');
-      if(i2 != null){ mark(i2, 'a', pc, 'dot', `S ${srs(t.pnl)}`); note(i2, `Sold ${nm} @ ₹${n2(t.s)} (${t.t2}) · ${srs(t.pnl)}`, pc); } }
+    // signals + trades (quiet markers; tap one for details)
+    const at = hm => this.idx.get(hmOf(OPEN_MIN + Math.floor((mins(hm) - OPEN_MIN) / this.tf) * this.tf));
+    this.hits = []; this.notes = new Map(); const note = (i, t, c) => { if(i == null) return; (this.notes.get(i) || this.notes.set(i, []).get(i)).push([t, c]); };
+    const tri = (x, y, up, col, sz) => { g.fillStyle = col; g.beginPath(); if(up){ g.moveTo(x, y); g.lineTo(x - sz, y + sz * 1.5); g.lineTo(x + sz, y + sz * 1.5); } else { g.moveTo(x, y); g.lineTo(x - sz, y - sz * 1.5); g.lineTo(x + sz, y - sz * 1.5); } g.closePath(); g.fill(); };
+    const vis_ = i => i != null && i >= s && i < e, slotB = new Map(), slotA = new Map(), off = (m, i) => { const v = m.get(i) || 0; m.set(i, v + 1); return v * 13; };
+    if(IND.sig) for(const x of d.signals || []){ const i = at(x.tm); if(i == null) continue; const ce = x.side === 'CE', t = /Trade 2/.test(x.set) ? 'T2' : 'T1', col = ce ? UPC : DNC;
+      note(i, `Signal ${t} · BUY ${x.side} · SL ${n2(x.sl)} · T ${n2(x.tg)}${x.r ? ' · ' + x.r : ''}`, col); if(!vis_(i)) continue;
+      const xx = X(i), yy = ce ? Y(b[i].l) + 5 + off(slotB, i) : Y(b[i].h) - 5 - off(slotA, i); tri(xx, yy, ce, col, 4);
+      g.font = '600 9px "Inter Tight", sans-serif'; g.textAlign = 'center'; g.fillStyle = col; g.fillText(t, xx, ce ? yy + 16 : yy - 9); if(ce) slotB.set(i, (slotB.get(i) || 0) + 1); else slotA.set(i, (slotA.get(i) || 0) + 1); }
+    const trs = IND.trd ? (d.trades || []) : [], buys = new Map(), sells = new Map();
+    trs.forEach((t, k) => { const i1 = at(t.t1 || ''), i2 = t.t2 ? at(t.t2) : null, nm = `${t.k ? Math.round(t.k) : ''} ${t.opt || ''}`.trim() || t.sym || '';
+      if(i1 != null){ (buys.get(i1) || buys.set(i1, []).get(i1)).push(k); note(i1, `Buy ${nm} ×${t.q} @ ₹${n2(t.b)} · ${t.t1}`, '#2962ff'); }
+      if(i2 != null){ (sells.get(i2) || sells.set(i2, []).get(i2)).push(k); note(i2, `Sell ${nm} @ ₹${n2(t.s)} · ${t.t2} · ${srs(t.pnl)}`, (t.pnl || 0) >= 0 ? UPC : DNC); } });
+    const sel = this.sel != null ? trs[this.sel] : null;
+    if(sel){ const i1 = at(sel.t1 || ''), i2 = sel.t2 ? at(sel.t2) : b.length - 1, pc = sel.open ? '#2962ff' : (sel.pnl || 0) >= 0 ? UPC : DNC;
+      if(i1 != null && i2 != null){ const xa = X(i1), xb = X(i2), ya = Y(b[i1].c), yb = Y(b[i2].c);
+        g.fillStyle = pc === UPC ? 'rgba(8,153,129,.10)' : pc === DNC ? 'rgba(242,54,69,.10)' : 'rgba(41,98,255,.10)'; g.fillRect(Math.min(xa, xb) - this.bw / 2, y0, Math.abs(xb - xa) + this.bw, y1 - y0);
+        g.strokeStyle = pc; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, yb); g.stroke(); g.setLineDash([]);
+        const nm = `${sel.k ? Math.round(sel.k) : ''} ${sel.opt || ''}`.trim() || sel.sym || '', txt = `${nm} ×${sel.q}  ${sel.open ? 'OPEN' : srs(sel.pnl)}`;
+        g.font = '600 11px "Inter Tight", sans-serif'; const tw = g.measureText(txt).width + 14, tx = Math.min(Math.max((xa + xb) / 2 - tw / 2, 4), x1 - tw - 4), tTop = Math.min(ya, yb) - 34, ty = tTop >= y0 + 2 ? tTop : Math.min(y1 - 24, Math.max(ya, yb) + 16);
+        g.fillStyle = pc; g.beginPath(); (g.roundRect ? g.roundRect(tx, ty, tw, 20, 5) : g.rect(tx, ty, tw, 20)); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, tx + 7, ty + 10); g.textBaseline = 'alphabetic'; } }
+    for(const [i, ks] of buys){ if(!vis_(i)) continue; const xx = X(i), yy = Y(b[i].l) + 6 + off(slotB, i), on = sel && ks.includes(this.sel);
+      tri(xx, yy, true, '#2962ff', on ? 6 : 4.5); if(on){ g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); }
+      if(ks.length > 1){ g.font = '700 9px "Inter Tight", sans-serif'; g.fillStyle = '#5b8cff'; g.textAlign = 'left'; g.fillText('×' + ks.length, xx + 6, yy + 9); }
+      this.hits.push({x:xx, y:yy + 4, ks}); }
+    for(const [i, ks] of sells){ if(!vis_(i)) continue; const pnl = ks.reduce((a, k) => a + (trs[k].pnl || 0), 0), col = pnl >= 0 ? UPC : DNC, xx = X(i), yy = Y(b[i].h) - 6 - off(slotA, i), on = sel && ks.includes(this.sel);
+      tri(xx, yy, false, col, on ? 6 : 4.5); if(on){ g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); }
+      if(ks.length > 1){ g.font = '700 9px "Inter Tight", sans-serif'; g.fillStyle = col; g.textAlign = 'left'; g.fillText('×' + ks.length, xx + 6, yy - 3); }
+      this.hits.push({x:xx, y:yy - 4, ks}); }
     // your drawings
     const XM = m => (this.xi(m) - s + .5) * this.bw;
     for(const dr of DRAW[d.date] || []){ g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.setLineDash([]);
@@ -849,10 +895,10 @@ class TVChart {
       g.fillRect(Math.min(Math.max(xs - tw / 2, 0), x1 - tw), H - TB + 1, tw, TB - 2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tl, Math.min(Math.max(xs, tw / 2), x1 - tw / 2), H - TB / 2); }
     // legend (top-left, like TradingView)
     const r = b[ci], ch = r.c - (b[ci - 1]?.c ?? r.o), col = r.c >= r.o ? 'up' : 'down';
-    const pct = (b[ci - 1]?.c ?? r.o) ? 100 * ch / (b[ci - 1]?.c ?? r.o) : 0;
-    this.leg.innerHTML = `<div><b>NIFTY 50 · ${this.tf < 60 ? this.tf + 'm' : '1h'}</b> <span class="mute">${esc(r.t)}</span>
-      <span class="${col}">O ${n2(r.o)} H ${n2(r.h)} L ${n2(r.l)} C ${n2(r.c)} ${ch >= 0 ? '+' : ''}${ch.toFixed(2)} (${pct.toFixed(2)}%)</span></div>` +
-      `<div>${IND.ema ? `<i style="color:#f0b90b">EMA9 ${n2(r.e9)}</i><i style="color:#5b8cff">EMA21 ${n2(r.e21)}</i>` : ''}${IND.st && r.st != null ? `<i style="color:${r.sd === 1 ? UPC : DNC}">ST ${n2(r.st)}</i>` : ''}${cpr ? `<i style="color:#a78bfa">CPR ${n2(cpr.lo)}–${n2(cpr.hi)}</i>` : ''}</div>` +
+    const base = b[ci - 1]?.c ?? r.o, pct = base ? 100 * ch / base : 0, V = (k, v) => `<span class="k">${k}</span><span class="${col}">${n2(v)}</span>`;
+    this.leg.innerHTML = `<div><b>NIFTY 50</b> <span class="k">· ${this.tf < 60 ? this.tf + 'm' : '1h'} · ${esc(r.t)}</span> <span class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)} (${ch >= 0 ? '+' : ''}${pct.toFixed(2)}%)</span></div>
+      <div>${V('O', r.o)} ${V('H', r.h)} ${V('L', r.l)} ${V('C', r.c)}</div>` +
+      `<div>${IND.ema ? `<i style="color:#f0b90b">EMA 9 ${n2(r.e9)}</i><i style="color:#5b8cff">EMA 21 ${n2(r.e21)}</i>` : ''}${IND.st && r.st != null ? `<i style="color:${r.sd === 1 ? UPC : DNC}">ST ${n2(r.st)}</i>` : ''}${cpr ? `<i style="color:#a78bfa">CPR ${n2(cpr.lo)}–${n2(cpr.hi)}</i>` : ''}</div>` +
       (this.cross ? (this.notes.get(ci) || []).map(([t, c]) => `<div class="nt" style="color:${c}">${esc(t)}</div>`).join('') : '');
   }
 }
@@ -870,7 +916,7 @@ const todayRec = d => ({date:d, rows:dayRows(d), trades:(ls.get('auto', {})[d]) 
 
 let LC = null;
 function drawSpark(){
-  if(!LC) LC = new TVChart($('lcHost'), 'live', {full:true, show:tf => tf === 1 ? 90 : 120, onFull:() => { const d = S?.candle?.slice(0, 10); if(d) openDay(d, true); }});
+  if(!LC) LC = new TVChart($('lcHost'), 'live', {full:true, show:tf => ({1:90, 3:125, 5:76})[tf] || 9999, onFull:() => { const d = S?.candle?.slice(0, 10); if(d) openDay(d, true); }});
   const d = S?.candle?.slice(0, 10) || ''; LC.set(todayRec(d));
   if(!$('dayView').hidden && showDay.live && showDay.rec?.date === d){ showDay.rec = todayRec(d); showDay(true); }
 }
@@ -897,7 +943,7 @@ async function renderDays(){
 async function openDay(d, live){
   $('dayView').hidden = false; document.body.style.overflow = 'hidden';
   $('dvTitle').textContent = new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  if(!DC) DC = new TVChart($('dcHost'), 'day', {show:() => 9999});
+  if(!DC) DC = new TVChart($('dcHost'), 'day', {show:tf => ({1:150, 3:125, 5:75})[tf] || 9999});
   showDay.live = !!live;
   if(live){ $('dvTitle').textContent = 'Today · live'; showDay.rec = todayRec(d); showDay(); return; }
   DC.empty = 'Loading…'; DC.set({date:d, rows:[]}, true);
@@ -911,9 +957,10 @@ async function openDay(d, live){
 function showDay(refresh){
   const rec = showDay.rec; DC.set(rec, !refresh);
   const trs = rec.trades || [], sg = rec.signals || [];
-  $('dvTrades').innerHTML = (trs.length ? trs.map(t => `<div class="tr"><i style="background:${t.open ? 'var(--acc)' : (t.pnl || 0) >= 0 ? 'var(--up)' : 'var(--down)'}"></i><div><b>${esc(t.k ? Math.round(t.k) : t.sym)} ${esc(t.opt || '')}</b>
+  $('dvTrades').closest('.card').hidden = !sg.length;
+  $('dvTrades').innerHTML = (false ? trs.map(t => `<div class="tr"><i style="background:${t.open ? 'var(--acc)' : (t.pnl || 0) >= 0 ? 'var(--up)' : 'var(--down)'}"></i><div><b>${esc(t.k ? Math.round(t.k) : t.sym)} ${esc(t.opt || '')}</b>
       <small class="n">${esc(t.t1)}${t.t2 ? ' → ' + esc(t.t2) : ''} · ${t.q} qty · ₹${n2(t.b)} → ${t.open ? 'open' : '₹' + n2(t.s)}</small></div><div class="p n ${cls(t.pnl)}">${t.open ? 'OPEN' : srs(t.pnl)}</div></div>`).join('') : '<div class="empty">No trades this day.</div>')
-    + (sg.length ? `<div class="mute" style="font-size:12px;margin-top:10px">Engine signals: ${sg.map(x => `${esc(x.tm)} ${/Trade 2/.test(x.set) ? 'T2' : 'T1'} ${esc(x.side)}${x.r ? ' (' + esc(x.r) + ')' : ''}`).join(' · ')}</div>` : '');
+    + (sg.length ? `<div class="mute" style="font-size:13px">${sg.map(x => `${esc(x.tm)} ${/Trade 2/.test(x.set) ? 'T2' : 'T1'} ${esc(x.side)}${x.r ? ' (' + esc(x.r) + ')' : ''}`).join(' · ')}</div>` : '');
 }
 $('dayList')?.addEventListener('click', e => { const d = e.target.closest('[data-day]')?.dataset.day; if(d) openDay(d); });
 $('dvClose').onclick = () => { $('dayView').hidden = true; showDay.live = false; document.body.style.overflow = ''; };
