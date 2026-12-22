@@ -76,7 +76,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     <details style="margin-top:8px"><summary class="mute" style="font-size:13px;min-height:36px">Chart history (GitHub, optional)</summary>
       <label for="ghRepo">Private repo</label><input id="ghRepo" placeholder="srijant439-ctrl/nifty-data" autocapitalize="off" autocorrect="off" spellcheck="false">
       <label for="ghTok">Read-only token</label><input id="ghTok" type="password" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <p class="mute" style="font-size:12px;margin:6px 0 0">Stored only on this phone. Use a token that can only read that one repo.</p>
+      <p class="mute" style="font-size:12px;margin:6px 0 0">Stored only on this phone. Use a token that can only read that one repo. Leave the token empty to keep the saved one.</p>
+      <p style="font-size:13px;margin:8px 0 0" id="ghStat"></p>
     </details>
     <button class="pri" id="saveTopic">Connect</button>
     <p class="mute" style="font-size:12px;margin-bottom:0">Saved only in this browser. The topic works like a password, so don't share it.</p>
@@ -970,11 +971,24 @@ async function ghGet(path){
   if(r.status === 404) return null; if(!r.ok) throw new Error('GitHub HTTP ' + r.status); return r.json();
 }
 let DAYIDX = ls.get('dayIdx', {}), DC = null, DAYCACHE = {};
+async function ghStatus(loadIndex){
+  const g = GH();
+  if(!g) return 'GitHub not set in this app (⚙︎ → Chart history). The Home Screen app and Safari each need it entered once. Showing the last 7 days on this phone.';
+  try{
+    const r = await fetch(`https://api.github.com/repos/${g.repo}`, {headers:{Authorization:'Bearer ' + g.token, Accept:'application/vnd.github+json'}, cache:'no-store'});
+    if(r.status === 401) return '❗ GitHub token rejected (wrong, expired or deleted). Make a new read-only token and enter it in ⚙︎.';
+    if(r.status === 404 || r.status === 403) return `❗ Token can't see "${g.repo}". Check the repo name, and that the token has access to it (Contents: Read-only).`;
+    if(!r.ok) return '❗ GitHub error ' + r.status;
+    if(!loadIndex) return `✓ Connected to ${g.repo}`;
+    const j = await ghGet('index.json');
+    if(!j?.days) return `✓ Connected to ${g.repo} · no days saved there yet. The engine saves every hour once its "Chart history: ON".`;
+    DAYIDX = j.days; ls.set('dayIdx', DAYIDX);
+    return `✓ Connected to ${g.repo} · ${Object.keys(j.days).length} day(s) saved`;
+  }catch(e){ return '❗ Could not reach GitHub (' + e.message + ')'; }
+}
 async function renderDays(){
   const box = $('dayList'); if(!box) return;
-  if(GH()){ try{ const j = await ghGet('index.json'); if(j?.days){ DAYIDX = j.days; ls.set('dayIdx', DAYIDX); } $('dayNote').textContent = 'From your private GitHub repo'; }
-    catch(e){ $('dayNote').textContent = 'Could not reach GitHub (' + e.message + ')'; } }
-  else $('dayNote').textContent = 'Last 7 days on this phone · add GitHub in ⚙︎ to keep all days';
+  $('dayNote').textContent = await ghStatus(true);
   const auto = ls.get('auto', {}), dates = new Set([...Object.keys(DAYIDX), ...Object.keys(CANDLES)]);
   const list = [...dates].sort().reverse().slice(0, 60);
   box.innerHTML = list.length ? list.map(d => { const ix = DAYIDX[d], tr = auto[d] || [], pnl = ix ? ix.pnl : tr.filter(t => !t.open).reduce((s, t) => s + (t.pnl || 0), 0), n = ix ? ix.n : tr.length;
@@ -1003,8 +1017,9 @@ $('dayList')?.addEventListener('click', e => { const d = e.target.closest('[data
 // ---------- setup + routing
 $('saveTopic').onclick = () => { const t = $('tpc').value.trim(); if(!/^[A-Za-z0-9_-]{6,64}$/.test(t)){ $('tpc').focus(); return; }
   const gr = $('ghRepo').value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''), gt = $('ghTok').value.trim();
-  CONF = {topic:t, server:($('srv').value.trim() || 'https://ntfy.sh'), gh:(gr && gt) ? {repo:gr, token:gt} : (CONF?.gh || null)}; ls.set('conf', CONF); location.hash = '#live'; route(); connect(); };
-$('gear').onclick = () => { $('tpc').value = CONF?.topic || ''; $('srv').value = CONF?.server || 'https://ntfy.sh'; $('ghRepo').value = CONF?.gh?.repo || ''; $('ghTok').value = ''; $('setup').hidden = false; ['live','markets','size','journal'].forEach(v => $('v-' + v).hidden = true); };
+  CONF = {topic:t, server:($('srv').value.trim() || 'https://ntfy.sh'), gh:(gr && gt) ? {repo:gr, token:gt} : (CONF?.gh ? {...CONF.gh, repo:gr || CONF.gh.repo} : null)};
+  if(gr && gt){ ls.set('conf', CONF); location.hash = '#journal'; route(); connect(); return; } ls.set('conf', CONF); location.hash = '#live'; route(); connect(); };
+$('gear').onclick = () => { $('tpc').value = CONF?.topic || ''; $('srv').value = CONF?.server || 'https://ntfy.sh'; $('ghRepo').value = CONF?.gh?.repo || 'srijant439-ctrl/nifty-data'; $('ghTok').value = ''; $('ghStat').textContent = CONF?.gh ? 'Checking…' : 'Not set in this app yet.'; if(CONF?.gh) ghStatus(false).then(t => $('ghStat').textContent = t); $('setup').hidden = false; ['live','markets','size','journal'].forEach(v => $('v-' + v).hidden = true); };
 const VIEWS = ['live','markets','size','journal'];
 function route(){
   if(!CONF?.topic){ $('setup').hidden = false; VIEWS.forEach(v => $('v-' + v).hidden = true); return; }
