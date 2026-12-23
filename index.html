@@ -144,6 +144,15 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .phm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.phm div{background:var(--p2);border-radius:10px;padding:9px}
 .phm small{display:block;font-size:11px;color:var(--mute)}.phm b{font-size:18px}.phm em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
 .warn{color:var(--warn)}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.qb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:58px;padding:9px 12px;border-radius:14px;font:inherit;color:var(--ink);background:var(--p1)}
+.qb b{font-size:15px}.qb small{font-size:11px;color:var(--mute)}
+.qb.amber{border:1px solid rgba(240,185,11,.5)}.qb.amber b{color:var(--warn)}
+.qb.red{border:1px solid rgba(246,70,93,.6);background:linear-gradient(135deg,rgba(246,70,93,.16),var(--p1))}.qb.red b{color:var(--down)}
+.qb:active{transform:scale(.98)}
+.qs{grid-column:1 / -1;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--p2);color:var(--mute)}.qs.ok{color:var(--up)}.qs.bad{color:var(--down)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;background:#1e222d;color:var(--ink);padding:10px 14px;border-radius:12px;font-size:13px;z-index:80;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%)}
 .tvlist{margin-top:8px}.tvlist:empty{display:none}
 .tvlh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;padding:2px 2px 6px}
 .tvlist button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:40px;padding:0 8px;border:0;border-top:1px solid #1b2230;background:transparent;color:var(--ink);font:13px "Inter Tight",sans-serif;text-align:left}
@@ -441,6 +450,9 @@ function onSnap(msg){
   if(o.kind === 'backtest'){ ls.set('backtest', o); renderBacktest(); return; }
   if(o.kind === 'trades'){ const a = ls.get('auto', {}); a[o.date] = o.rows || []; const keys = Object.keys(a).sort(); while(keys.length > 90) delete a[keys.shift()];
     ls.set('auto', a); renderJournal(); if(S) drawSpark(); return; }
+  if(o.kind === 'tick'){ onTick(o, msg); return; }
+  if(o.kind === 'ack'){ qaDone(o); return; }
+  if(o.kind || !o.candle) return;                     // engine housekeeping (e.g. "hello"), not a price update
   addCandles(o);
   if(S && o.t && S.t && o.t < S.t){ return; }          // older update replayed from history: candles kept, view unchanged
   S = o; S._recv = msg.time; ls.set('lastSnap', S); renderLive();
@@ -470,7 +482,7 @@ function freshness(){
   const t = istParts(); $('clock').textContent = t.hm;
   const box = $('stale');
   if(!S){ setLive(CONF?.topic ? 'waiting' : 'not set', 'var(--warn)');
-    box.hidden = !CONF?.topic; box.innerHTML = '<div class="msg mid" style="margin:0">No data from your engine yet. It sends a snapshot every ~5 minutes from 9:10 am to 3:46 pm on trading days.</div>'; return; }
+    box.hidden = !CONF?.topic; box.innerHTML = '<div class="msg mid" style="margin:0">No data from your engine yet. It sends updates from 9:10 am to 3:46 pm on trading days (every ~20 s with a paid ntfy plan, else every ~5 min).</div>'; return; }
   const age = Math.round((Date.now() / 1000 - (S._recv || 0)) / 60);
   const open = !['Sat','Sun'].includes(t.wd) && t.m >= 556 && t.m <= 931;
   if(age <= 11){ setLive('live', 'var(--up)'); box.hidden = true; }
@@ -504,6 +516,41 @@ function drawSparkOld(){
 }
 const spObs = new ResizeObserver(drawSpark); spObs.observe(spark);
 
+// ---------- quick actions + live ticks
+const engineLive = () => S && (Date.now() / 1000 - (S._recv || 0)) < 15 * 60;
+let QA = {};
+async function sendCmd(cmd){
+  const txt = cmd === 'exit_kill'
+    ? 'EXIT ALL + KILL SWITCH\n\nThis cancels your stop-loss/target orders, closes ALL open positions at market, and turns ON the Kill Switch (no more trading).\n\nDhan allows switching the Kill Switch off only once a day. Continue?'
+    : 'EXIT ALL\n\nThis cancels your stop-loss/target orders and closes ALL open positions at market. Trading stays allowed. Continue?';
+  if(!engineLive()){ alert('Your engine is not running right now (no update in the last 15 minutes). Use Exit All / Kill Switch in the Dhan app.'); return; }
+  if(!confirm(txt)) return;
+  const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36), st = $('qaStat');
+  QA[nonce] = cmd; st.hidden = false; st.className = 'qs'; st.textContent = `⏳ Sent at ${istParts().hm}. Waiting for your engine…`;
+  try{
+    const r = await fetch(base() + '/', {method:'POST', body:JSON.stringify({topic:CONF.topic + '-cmd', message:JSON.stringify({cmd, nonce, t:Date.now() / 1000}), priority:5})});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+  }catch(e){ st.className = 'qs bad'; st.textContent = '❗ Could not send (' + e.message + '). Use the Dhan app now.'; return; }
+  setTimeout(() => { if(QA[nonce]){ st.className = 'qs bad'; st.textContent = '❗ No reply from the engine in 25 s. Check Dhan and close positions there if needed.'; } }, 25000);
+}
+function qaDone(o){
+  if(!QA[o.nonce]) return; delete QA[o.nonce];
+  const st = $('qaStat'); st.hidden = false; st.className = 'qs ' + (/FAILED|still open|NOT confirmed/.test(o.text) ? 'bad' : 'ok'); st.textContent = '✅ ' + o.text;
+}
+function openDhan(sym){
+  const go = () => window.open('https://web.dhan.co/', '_blank');
+  (navigator.clipboard?.writeText(sym) || Promise.reject()).then(() => { toast(`Copied "${sym}". Paste it in Dhan's search.`); go(); }).catch(() => { prompt('Copy this, then search it in Dhan:', sym); go(); });
+}
+function toast(t){ let el = $('toast'); if(!el){ el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = t; el.className = 'show'; clearTimeout(el._t); el._t = setTimeout(() => el.className = '', 3200); }
+function onTick(o, msg){
+  if(!S || !o.ltp) return;
+  const d = (o.t || '').slice(0, 10); if(S.candle && S.candle.slice(0, 10) !== d) return;
+  const day = CANDLES[d] || (CANDLES[d] = {}), f = o.f;
+  if(f && !(day[f[0]] && day[f[0]].length >= 6)) day[f[0]] = f.slice(1);     // forming candle (closed candles win)
+  S.ltp = o.ltp; S._recv = msg.time;
+  if(S.risk){ if(o.pnl != null) S.risk.pnl = o.pnl; if(o.used != null) S.risk.used_pct = o.used; if(o.lvl) S.risk.level = o.lvl; }
+  renderLive();
+}
 function renderPH(){
   const p = S?.ph, card = $('phCard'); if(!card) return;
   const M = {GOOD:['✅', 'Good for option buying', 'up'], CAUTION:['⚠️', 'Caution: premiums sluggish', 'warn'], AVOID:['⛔', 'Avoid buying options now', 'down'], WARMUP:['⏳', 'Warming up (first 15 min)', ''], WAIT:['⏳', 'Waiting for option data', '']}[p?.st || 'WAIT'];
@@ -572,7 +619,7 @@ function renderLive(){
     <div><b class="${s.side === 'CE' ? 'up' : 'down'}">${s.side === 'CE' ? '▲ BUY' : '▼ BUY'} ${s.k} ${s.side}</b> <span class="mute" style="font-size:12px">${esc(s.tm)} · ${esc(s.set)}</span>
     <small class="n">Nifty ${n2(s.e)} · SL ${n2(s.sl)} · T ${n2(s.tg)}</small></div>
     <div class="rt"><span class="tag ${esc(s.r)}">${esc(s.r)}</span><br><span class="n ${cls(s.p)}" style="font-size:13px">${s.p >= 0 ? '+' : ''}${(+s.p).toFixed(1)}</span><br>
-    <button class="mini" data-size="${Math.abs(s.e - s.sl).toFixed(1)}">Size it</button></div></div>`).join('') : '<div class="empty">No signals yet today.</div>';
+    <button class="mini" data-size="${Math.abs(s.e - s.sl).toFixed(1)}">Size it</button> <button class="mini" data-dhan="NIFTY ${esc(String(s.k))} ${esc(s.side)}">Open in Dhan</button></div></div>`).join('') : '<div class="empty">No signals yet today.</div>';
   // chain
   const ch = S.chain;
   if(ch && ch.atm){
@@ -588,7 +635,7 @@ function renderLive(){
   $('expTiles').innerHTML = Object.entries(S.exp || {}).map(([n, l]) => { const d = l?.[0]; if(!d) return ''; const k = days(d);
     return `<div class="exp ${k === 0 ? 'hot' : ''}"><span>${esc(n)}</span><b class="n">${k <= 0 ? '0DTE' : k + 'd'}</b><em>${new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', {day:'numeric', month:'short', timeZone:'UTC'})}</em></div>`; }).join('');
 }
-$('sigs').addEventListener('click', e => { const v = e.target.dataset?.size; if(!v) return; $('idxPts').value = v; setMode('idx'); calc(); location.hash = '#size'; });
+$('sigs').addEventListener('click', e => { const dh = e.target.dataset?.dhan; if(dh){ openDhan(dh); return; } const v = e.target.dataset?.size; if(!v) return; $('idxPts').value = v; setMode('idx'); calc(); location.hash = '#size'; });
 function renderAlerts(){
   $('alerts').innerHTML = ALERTS.length ? ALERTS.slice(0, 12).map(a => `<div class="al"><b>${esc(a.title)}</b>${esc(a.body).replace(/\n/g, '<br>')}<br><small>${new Date(a.time * 1000).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Kolkata'})}</small></div>`).join('') : '<div class="empty">No alerts in the last 12 hours.</div>';
 }
@@ -1281,7 +1328,7 @@ $('saveTopic').onclick = () => { const t = $('tpc').value.trim(); if(!/^[A-Za-z0
   const gr = $('ghRepo').value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''), gt = $('ghTok').value.trim();
   CONF = {topic:t, server:($('srv').value.trim() || 'https://ntfy.sh'), gh:(gr && gt) ? {repo:gr, token:gt} : (CONF?.gh ? {...CONF.gh, repo:gr || CONF.gh.repo} : null)};
   if(gr && gt){ ls.set('conf', CONF); location.hash = '#journal'; route(); connect(); return; } ls.set('conf', CONF); location.hash = '#live'; route(); connect(); };
-$('gear').onclick = () => { $('tpc').value = CONF?.topic || ''; $('srv').value = CONF?.server || 'https://ntfy.sh'; $('ghRepo').value = CONF?.gh?.repo || 'srijant439-ctrl/nifty-data'; $('ghTok').value = ''; $('ghStat').textContent = CONF?.gh ? 'Checking…' : 'Not set in this app yet.'; if(CONF?.gh) ghStatus(false).then(t => $('ghStat').textContent = t); $('setup').hidden = false; ['live','markets','size','journal'].forEach(v => $('v-' + v).hidden = true); };
+$('gear').onclick = () => { $('tpc').value = CONF?.topic || ''; $('srv').value = CONF?.server || 'https://ntfy.sh'; $('ghRepo').value = CONF?.gh?.repo || 'srijant439-ctrl/nifty-data'; $('ghTok').value = ''; $('ghStat').textContent = CONF?.gh ? 'Checking…' : 'Not set in this app yet.'; if(CONF?.gh) ghStatus(false).then(t => $('ghStat').textContent = t); $('setup').hidden = false; ['live','markets','size','journal','analysis'].forEach(v => $('v-' + v).hidden = true); };
 const VIEWS = ['live','markets','size','journal','analysis'];
 function route(){
   if(!CONF?.topic){ $('setup').hidden = false; VIEWS.forEach(v => $('v-' + v).hidden = true); return; }
