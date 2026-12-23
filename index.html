@@ -138,6 +138,12 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
 .dvb small{font-size:11px;color:var(--mute)}.dvb i{position:relative;height:10px;background:linear-gradient(90deg,transparent calc(50% - .5px),#2a2e39 calc(50% - .5px),#2a2e39 calc(50% + .5px),transparent calc(50% + .5px))}
 .dvb i b{position:absolute;top:0;bottom:0;border-radius:3px}.dvb > b{text-align:right;font-size:12px}
 .rg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rg div{background:var(--p2);border-radius:10px;padding:9px}.rg small{display:block;font-size:11px;color:var(--mute)}.rg b{font-size:15px}.rg em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.phc .phs{display:flex;gap:12px;align-items:flex-start}.phi{font-size:26px;line-height:1}.phs b{display:block;font-size:17px}.phs small{color:var(--mute);font-size:13px}
+.phc .phs b.up{color:var(--up)}.phc .phs b.warn{color:var(--warn)}.phc .phs b.down{color:var(--down)}
+.phc.ph-down{border-color:rgba(246,70,93,.45);background:linear-gradient(135deg,rgba(246,70,93,.10),var(--p1))}.phc.ph-warn{border-color:rgba(240,185,11,.4)}
+.phm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.phm div{background:var(--p2);border-radius:10px;padding:9px}
+.phm small{display:block;font-size:11px;color:var(--mute)}.phm b{font-size:18px}.phm em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.warn{color:var(--warn)}
 .tvlist{margin-top:8px}.tvlist:empty{display:none}
 .tvlh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;padding:2px 2px 6px}
 .tvlist button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:40px;padding:0 8px;border:0;border-top:1px solid #1b2230;background:transparent;color:var(--ink);font:13px "Inter Tight",sans-serif;text-align:left}
@@ -206,6 +212,17 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     <div class="st"><span>ADX 5m</span><b class="n" id="adx">–</b><div class="meter"><i id="adxBar"></i></div></div>
     <div class="st"><span>+DI</span><b class="n up" id="pdi">–</b></div>
     <div class="st"><span>−DI</span><b class="n down" id="mdi">–</b></div>
+  </div>
+
+  <div class="card phc" id="phCard">
+    <div class="hd"><h2>Premium health</h2><small>for option buyers</small></div>
+    <div class="phs"><span class="phi" id="phIcon">⏳</span><div><b id="phSt">Waiting for option data</b><small id="phWhy">Starts after 09:20 once the engine reads the option chain.</small></div></div>
+    <div class="phm">
+      <div><small>Premium response</small><b class="n" id="phResp">–</b><em>gain vs Nifty move</em></div>
+      <div><small>Straddle since 09:20</small><b class="n" id="phDecay">–</b><em id="phStr">ATM CE + PE</em></div>
+      <div><small>IV change</small><b class="n" id="phIv">–</b><em id="phIvNow">since open</em></div>
+      <div><small>ATM CE per 50 pts</small><b class="n" id="phMove">–</b><em>expected gain</em></div>
+    </div>
   </div>
 
   <div class="card" id="riskCard">
@@ -487,12 +504,27 @@ function drawSparkOld(){
 }
 const spObs = new ResizeObserver(drawSpark); spObs.observe(spark);
 
+function renderPH(){
+  const p = S?.ph, card = $('phCard'); if(!card) return;
+  const M = {GOOD:['✅', 'Good for option buying', 'up'], CAUTION:['⚠️', 'Caution: premiums sluggish', 'warn'], AVOID:['⛔', 'Avoid buying options now', 'down'], WARMUP:['⏳', 'Warming up (first 15 min)', ''], WAIT:['⏳', 'Waiting for option data', '']}[p?.st || 'WAIT'];
+  card.className = 'card phc ' + (M[2] ? 'ph-' + M[2] : '');
+  $('phIcon').textContent = M[0]; $('phSt').textContent = M[1]; $('phSt').className = M[2];
+  $('phWhy').textContent = (p?.why || ['Starts after 09:20 once the engine reads the option chain.']).join(' · ');
+  const pc = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+  $('phResp').textContent = p?.resp == null ? '–' : Math.round(p.resp * 100) + '%'; $('phResp').className = 'n ' + (p?.resp == null ? '' : p.resp < .5 ? 'down' : p.resp < .75 ? 'warn' : 'up');
+  $('phDecay').textContent = pc(p?.decay); $('phDecay').className = 'n ' + (p?.decay == null ? '' : p.decay <= -20 ? 'down' : p.decay <= -10 ? 'warn' : '');
+  $('phStr').textContent = p?.straddle ? `ATM ${p.atm} · ₹${n2(p.straddle)}` : 'ATM CE + PE';
+  $('phIv').textContent = p?.ivc == null ? '–' : (p.ivc >= 0 ? '+' : '') + p.ivc.toFixed(1) + ' pts'; $('phIv').className = 'n ' + (p?.ivc == null ? '' : p.ivc <= -2.5 ? 'down' : p.ivc <= -1.5 ? 'warn' : '');
+  $('phIvNow').textContent = p?.iv ? `IV now ${p.iv.toFixed(1)}` : 'since open';
+  $('phMove').textContent = p?.move50 ? '₹' + p.move50.toFixed(1) : '–';
+}
 function renderGuard(){
   const g = S?.guard, box = $('guardBox'); if(!g){ box.innerHTML = ''; return; }
   const today = (S.candle || '').slice(0, 10) === istParts().date, out = [];
   if(today && g.cool){ const [h, m] = g.cool.split(':').map(Number), left = h * 60 + m - istParts().m;
     if(left > 0) out.push(`<div class="gb cool"><span><b>⏸ Cool-off break</b>2 losses in a row. No new trades until ${esc(g.cool)}.</span><span class="big">${left}m</span></div>`); }
   if(today && g.max && g.n >= g.max) out.push(`<div class="gb stop"><span><b>✋ Max trades reached</b>${g.n} of ${g.max} trades taken today. Done for the day.</span></div>`);
+  const ph = S?.ph; if(today && ph?.st === 'AVOID') out.push(`<div class="gb stop"><span><b>⛔ Option buying not favourable now</b>${esc((ph.why || [])[0] || 'Premiums are decaying or not following Nifty.')}</span></div>`);
   if(today && g.nosl?.length) out.push(`<div class="gb stop"><span><b>🛡 No stop-loss order</b>${g.nosl.map(esc).join(', ')}: place a stop-loss in Dhan now.</span></div>`);
   box.innerHTML = out.join('');
 }
@@ -512,7 +544,7 @@ function renderBacktest(){
     <p class="mute" style="font-size:12px;margin:6px 0 0">Estimated with ATM delta 0.5, ₹60 charges and ₹1 slippage per unit. Past results don't guarantee future ones.</p>`;
 }
 function renderLive(){
-  freshness(); renderGuard();
+  freshness(); renderGuard(); renderPH();
   if(!S) { drawSpark(); return; }
   $('cTime').textContent = S.official ? 'Official close · ' + (S.candle || '').slice(5, 10) : (S.candle || '').slice(5).replace(' ', ' · ') + (S.mode === 'demo' ? ' · DEMO' : '');
   $('ltp').textContent = n2(S.ltp);
