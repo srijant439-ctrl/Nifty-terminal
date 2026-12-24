@@ -1296,8 +1296,8 @@ async function renderAnalysis(){
       <small class="mute">${T.length} trades · ${all.length} days · net <b class="n ${cls(S0.net)}">${srs(S0.net)}</b></small></div></div>
     ${subRow('Edge', S0.sub.edge, `profit factor ${S0.pf.toFixed(2)}`)}${subRow('Accuracy', S0.sub.acc, `${Math.round(100 * S0.wr)}% winning trades`)}
     ${subRow('Discipline', S0.sub.disc, `${S0.overDays} day${S0.overDays === 1 ? '' : 's'} over ${MAX_TRADES} trades · ${S0.revenge.length} revenge`)}${subRow('Consistency', S0.sub.cons, `${S0.green}/${all.length} green days`)}</div>
-  ${(S0.extra.length || S0.revenge.length) ? `<div class="card cost"><small>COST OF BREAKING YOUR RULES</small><b class="n ${cls(S0.rulePnl)}">${srs(S0.rulePnl)}</b>
-    <span>${S0.extra.length} trades over the daily limit · ${S0.revenge.length} taken within ${REVENGE_MIN} min of a loss</span></div>` : ''}
+  ${(S0.extra.length || S0.revenge.length) ? `<div class="card cost"><small>${S0.rulePnl < 0 ? 'COST OF BREAKING YOUR RULES' : 'RULE-BREAK TRADES (NET RESULT)'}</small><b class="n ${cls(S0.rulePnl)}">${srs(S0.rulePnl)}</b>
+    <span>${S0.extra.length} trades over the daily limit · ${S0.revenge.length} taken within ${REVENGE_MIN} min of a loss${S0.rulePnl >= 0 ? ' · these won overall, but at higher risk' : ''}</span></div>` : ''}
   <div class="card"><div class="mh"><button data-step="-1" aria-label="Previous month" ${months.indexOf(AMON) <= 0 ? 'disabled' : ''}>‹</button><div><h2>${MON[mm - 1]} ${yy}</h2><b class="n ${cls(MS.net)}">${srs(MS.net)}</b></div>
       <button data-step="1" aria-label="Next month" ${months.indexOf(AMON) >= months.length - 1 ? 'disabled' : ''}>›</button></div>
     <div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div>${cells}</div>
