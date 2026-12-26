@@ -362,7 +362,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 4px;border-bottom:1p
     <div class="hd"><h2>Add a trade by hand</h2><small>Dhan trades appear on their own</small></div>
     <div class="seg" id="sideSeg"><button data-s="CE" class="on">▲ CE</button><button data-s="PE">▼ PE</button></div>
     <div class="g2">
-      <div><label for="jSetup">Setup</label><select id="jSetup"><option>Trade 1 · Pullback</option><option>Trade 2 · Fake reversal</option><option>Other</option></select></div>
+      <div><label for="jSetup">Setup</label><select id="jSetup"><option>Setup 1 · First pullback</option><option>Setup 2 · Flag</option><option>Other</option></select></div>
       <div><label for="jStrike">Strike</label><input id="jStrike" inputmode="numeric" placeholder="23350"></div>
       <div><label for="jEntry">Buy ₹</label><input id="jEntry" type="number" inputmode="decimal" step="0.05"></div>
       <div><label for="jExit">Sell ₹</label><input id="jExit" type="number" inputmode="decimal" step="0.05"></div>
@@ -745,7 +745,7 @@ function renderJournal(){
   else { let c = 0; const pts = [0, ...p.map(x => c += x)], lo = Math.min(...pts), hi = Math.max(...pts), sp = hi - lo || 1;
     const X = i => 6 + i * (W - 12) / (pts.length - 1), Y = v => 6 + (hi - v) * (H - 12) / sp, col = c >= 0 ? '#2ebd85' : '#f6465d';
     eq.innerHTML = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1f2836" stroke-dasharray="4 4"/><path d="${pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2.2"/>`; }
-  const SETUPS = ['Unassigned', 'Trade 1 · Pullback', 'Trade 2 · Fake reversal', 'Other'];
+  const SETUPS = ['Unassigned', 'Setup 1 · First pullback', 'Setup 2 · Flag', 'Other'];
   $('jList').innerHTML = all.length ? all.slice().reverse().slice(0, 60).map(t => `<div class="tr"><i style="background:${t.open ? 'var(--acc)' : t.pnl >= 0 ? 'var(--up)' : 'var(--down)'}"></i>
     <div><b class="${t.side === 'CE' ? 'up' : t.side === 'PE' ? 'down' : ''}">${t.side === 'CE' ? '▲' : t.side === 'PE' ? '▼' : ''} ${esc(t.strike) || 'NIFTY'} ${esc(t.side)}</b>${t.auto ? '<span class="badge">DHAN</span>' : ''}
     <small class="n">${esc(t.date)}${t.auto ? ` · ${esc(t.t1 || '')}${t.t2 ? '→' + esc(t.t2) : ''}` : ''} · ${t.qty} qty · ₹${n2(t.entry)} → ${t.open ? 'open' : '₹' + n2(t.exit)}</small>
@@ -768,7 +768,7 @@ function resample(rows, tf){
   for(const r of rows){ const k = Math.floor((mins(r[0]) - OPEN_MIN) / tf);
     if(!cur || cur.k !== k){ cur = {k, m:OPEN_MIN + k * tf, o:r[1], h:r[2], l:r[3], c:r[4]}; cur.t = hmOf(cur.m); out.push(cur); }
     else { cur.h = Math.max(cur.h, r[2]); cur.l = Math.min(cur.l, r[3]); cur.c = r[4]; } }
-  const c = out.map(x => x.c), a = emaArr(c, 9), b = emaArr(c, 21); out.forEach((x, i) => { x.e9 = a[i]; x.e21 = b[i]; });
+  const c = out.map(x => x.c), a = emaArr(c, 9), b = emaArr(c, 15); out.forEach((x, i) => { x.e9 = a[i]; x.e21 = b[i]; });
   return out;
 }
 function wilder(v, n){ const o = new Array(v.length).fill(null); let s = 0;
@@ -1010,7 +1010,7 @@ class TVChart {
     this.hits = []; this.notes = new Map(); const note = (i, t, c) => { if(i == null) return; (this.notes.get(i) || this.notes.set(i, []).get(i)).push([t, c]); };
     const tri = (x, y, up, col, sz) => { g.fillStyle = col; g.beginPath(); if(up){ g.moveTo(x, y); g.lineTo(x - sz, y + sz * 1.5); g.lineTo(x + sz, y + sz * 1.5); } else { g.moveTo(x, y); g.lineTo(x - sz, y - sz * 1.5); g.lineTo(x + sz, y - sz * 1.5); } g.closePath(); g.fill(); };
     const vis_ = i => i != null && i >= si && i < e, slotB = new Map(), slotA = new Map(), off = (m, i) => { const v = m.get(i) || 0; m.set(i, v + 1); return v * 13; };
-    if(IND.sig) for(const x of d.signals || []){ const i = at(x.tm); if(i == null) continue; const ce = x.side === 'CE', t = /Trade 2/.test(x.set) ? 'T2' : 'T1', col = ce ? UPC : DNC;
+    if(IND.sig) for(const x of d.signals || []){ const i = at(x.tm); if(i == null) continue; const ce = x.side === 'CE', t = /Trade 2|Setup 2|Flag/.test(x.set) ? 'S2' : 'S1', col = ce ? UPC : DNC;
       const res = /TARGET/i.test(x.r || '') ? '✓' : /STOP/i.test(x.r || '') ? '✗' : /TIME/i.test(x.r || '') ? '⏱' : '⏳';
       note(i, `Signal ${t} · BUY ${x.side} · entry ${n2(x.e)} · SL ${n2(x.sl)} · target ${n2(x.tg)}${x.r ? ' · ' + x.r : ''}${x.p != null ? ' (' + (x.p >= 0 ? '+' : '') + x.p + ' pts)' : ''}`, col);
       // levels: entry / SL / target, drawn forward from the signal candle
@@ -1089,7 +1089,7 @@ class TVChart {
     const base = b[ci - 1]?.c ?? r.o, pct = base ? 100 * ch / base : 0, V = (k, v) => `<span class="k">${k}</span><span class="${col}">${n2(v)}</span>`;
     this.leg.innerHTML = `<div><b>NIFTY 50</b> <span class="k">· ${this.tf < 60 ? this.tf + 'm' : '1h'} · ${esc(r.t)}</span> <span class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)} (${ch >= 0 ? '+' : ''}${pct.toFixed(2)}%)</span></div>
       <div>${V('O', r.o)} ${V('H', r.h)} ${V('L', r.l)} ${V('C', r.c)}</div>` +
-      `<div>${IND.ema ? `<i style="color:#f0b90b">EMA 9 ${n2(r.e9)}</i><i style="color:#5b8cff">EMA 21 ${n2(r.e21)}</i>` : ''}${IND.st && r.st != null ? `<i style="color:${r.sd === 1 ? UPC : DNC}">ST ${n2(r.st)}</i>` : ''}${cpr ? `<i style="color:#a78bfa">CPR ${n2(cpr.lo)}–${n2(cpr.hi)}</i>` : ''}</div>` +
+      `<div>${IND.ema ? `<i style="color:#f0b90b">EMA 9 ${n2(r.e9)}</i><i style="color:#5b8cff">EMA 15 ${n2(r.e21)}</i>` : ''}${IND.st && r.st != null ? `<i style="color:${r.sd === 1 ? UPC : DNC}">ST ${n2(r.st)}</i>` : ''}${cpr ? `<i style="color:#a78bfa">CPR ${n2(cpr.lo)}–${n2(cpr.hi)}</i>` : ''}</div>` +
       (this.cross ? (this.notes.get(ci) || []).map(([t, c]) => `<div class="nt" style="color:${c}">${esc(t)}</div>`).join('') : '');
   }
 }
