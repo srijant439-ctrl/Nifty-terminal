@@ -444,6 +444,11 @@ async function pollLast(topic, since){
   return t.split('\n').filter(Boolean).map(l => { try{ return JSON.parse(l); }catch(e){ return null; } }).filter(m => m && m.event === 'message');
 }
 function onSnap(msg){
+  if(msg.attachment?.url && !msg._file){            // big updates arrive from ntfy as a file: fetch and read it
+    fetch(msg.attachment.url).then(r => r.ok ? r.text() : Promise.reject(r.status))
+      .then(t => onSnap({...msg, message:t, _file:true})).catch(() => {});
+    return;
+  }
   let o; try{ o = JSON.parse(msg.message); }catch(e){ return; }
   if(o.kind === 'candles'){ addCandles({c1:o.rows, candle:o.date + ' '}); if(S) drawSpark(); return; }
   if(o.kind === 'news'){ ls.set('news', o); renderNews(); return; }
